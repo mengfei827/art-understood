@@ -22,7 +22,7 @@ async function SupabaseTestContent() {
 
   const { data, error } = await supabase
     .from("artworks")
-    .select("id, title, artist_id")
+    .select("id, title, artist_id, image_source")
     .limit(5);
 
   if (error) {
@@ -58,7 +58,7 @@ async function SupabaseTestContent() {
           >
             <p className="font-medium">{artwork.title}</p>
             <p className="text-sm text-gray-600">
-              {artwork.artist_name}
+              {artwork.image_source}
             </p>
           </li>
         ))}

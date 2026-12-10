@@ -264,7 +264,7 @@ This reduces friction for new users.
 
 ## 8. Artwork and Lesson Content
 
-Initially prepare 30–50 famous paintings.
+Initially prepare 10 famous paintings.
 
 Each lesson should contain:
 
