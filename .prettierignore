@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules
+.next
+out
+build
+coverage
+
+# Generated and lock files
+pnpm-lock.yaml
+next-env.d.ts
+tsconfig.tsbuildinfo
+src/types/database.types.ts
+
+# Static assets
+public
+
+# Supabase CLI managed files (must keep their own JSONC style)
+supabase/config.jsonc
+supabase/.temp
+
+# Long-form documents are maintained by hand
+*.md

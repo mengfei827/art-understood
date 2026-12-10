@@ -1,10 +1,8 @@
-import Image from "next/image";
-
 export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[#F7F4ED] px-6 text-center">
       <div className="max-w-2xl">
-        <p className="mb-4 text-sm font-medium uppercase tracking-[0.25em] text-[#A67C52]">
+        <p className="mb-4 text-sm font-medium tracking-[0.25em] text-[#A67C52] uppercase">
           Art Appreciation, Made Simple
         </p>
 
@@ -17,8 +15,8 @@ export default function Home() {
         </p>
 
         <p className="text-base leading-7 text-[#25251F]">
-          Discover famous artworks, learn how to look at them,
-          and develop your own appreciation of art.
+          Discover famous artworks, learn how to look at them, and develop your
+          own appreciation of art.
         </p>
 
         <div className="mt-10">

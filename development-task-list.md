@@ -79,7 +79,7 @@ A task can be marked as Completed when:
   - Acceptance Criteria:
     - Tailwind CSS styles are applied correctly.
 
-- [ ] **T00.07 — Review Existing Pages**
+- [Completed] **T00.07 — Review Existing Pages**
   - Inspect the Home page.
   - Inspect the Artwork Introduction page.
   - Record existing pages and reusable components.
@@ -137,7 +137,7 @@ A task can be marked as Completed when:
   - Acceptance Criteria:
     - All configured scripts execute successfully.
 
-- [ ] **T01.03 — Configure Code Formatting**
+- [Completed] **T01.03 — Configure Code Formatting**
   - Establish consistent indentation and coding conventions.
   - Configure the required formatting tools.
   - Acceptance Criteria:
@@ -165,7 +165,7 @@ A task can be marked as Completed when:
   - Acceptance Criteria:
     - Sensitive environment variables are not committed to Git.
 
-- [ ] **T01.07 — Create Project README**
+- [Completed] **T01.07 — Create Project README**
   - Introduce the project.
   - Document the technology stack.
   - Document dependency installation.
@@ -175,7 +175,7 @@ A task can be marked as Completed when:
 
 ## 1.3 Environment Variables
 
-- [ ] **T01.08 — Configure Local Environment Variables**
+- [Completed] **T01.08 — Configure Local Environment Variables**
   - Create `.env.local`.
   - Configure the Supabase Project URL.
   - Configure the Supabase Publishable/Anon Key, depending on the key type used by the project.

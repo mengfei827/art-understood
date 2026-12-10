@@ -1,11 +1,11 @@
-
-import { supabase } from './client';
+import { supabase } from "./client";
 
 // Get all published lessons
 export async function getPublishedLessons() {
   const { data, error } = await supabase
-    .from('lessons')
-    .select(`
+    .from("lessons")
+    .select(
+      `
       *,
       artworks (
         id,
@@ -17,9 +17,10 @@ export async function getPublishedLessons() {
           name
         )
       )
-    `)
-    .eq('is_published', true)
-    .order('created_at', { ascending: false });
+    `,
+    )
+    .eq("is_published", true)
+    .order("created_at", { ascending: false });
 
   if (error) {
     throw error;
@@ -31,8 +32,9 @@ export async function getPublishedLessons() {
 // Get featured artworks
 export async function getFeaturedArtworks() {
   const { data, error } = await supabase
-    .from('artworks')
-    .select(`
+    .from("artworks")
+    .select(
+      `
       *,
       artists (
         id,
@@ -42,8 +44,9 @@ export async function getFeaturedArtworks() {
         id,
         name
       )
-    `)
-    .eq('is_featured', true);
+    `,
+    )
+    .eq("is_featured", true);
 
   if (error) {
     throw error;
@@ -55,8 +58,9 @@ export async function getFeaturedArtworks() {
 // Get artwork details by ID
 export async function getArtworkById(id: string) {
   const { data, error } = await supabase
-    .from('artworks')
-    .select(`
+    .from("artworks")
+    .select(
+      `
       *,
       artists (
         id,
@@ -76,8 +80,9 @@ export async function getArtworkById(id: string) {
         estimated_minutes,
         is_published
       )
-    `)
-    .eq('id', id)
+    `,
+    )
+    .eq("id", id)
     .single();
 
   if (error) {

@@ -6,7 +6,7 @@
 
 -- 1. Remove the temporary starter table.
 -- This is safe only if it contains no data you need.
-drop table if exists public.artworks;
+-- drop table if exists public.artworks;
 
 -- =========================================================
 -- 2. ART CONTENT

@@ -1,36 +1,162 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Art, Understood.
 
-## Getting Started
+A web application that helps people who are new to art learn how to look at famous paintings.
 
-First, run the development server:
+Each artwork has a short lesson that follows one learning sequence:
+
+**Discover → Observe → Understand → Interact → Reflect**
+
+Lessons take about five minutes, guide the reader through specific visual details, and end with a quiz and a reflection prompt. The application is built web first; a React Native / Expo client may reuse the same data layer later.
+
+## Project status
+
+This project is in early development. What exists today:
+
+- A Next.js App Router project with a placeholder home page.
+- A Supabase connection and Row Level Security schema (`supabase/migrations/`).
+- A temporary diagnostic page at `/supabase-test` that reads from the database.
+
+The full task breakdown lives in [development-task-list.md](development-task-list.md).
+An inventory of what has actually been built, and what is still missing, is in
+[docs/project-inventory.md](docs/project-inventory.md).
+
+## Technology stack
+
+| Area | Technology |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Turbopack) |
+| UI | React 19 |
+| Language | TypeScript 5 (strict mode) |
+| Styling | Tailwind CSS 4 (CSS-first configuration) |
+| Database | Supabase PostgreSQL |
+| Authentication | Supabase Auth |
+| Image storage | Supabase Storage (planned) |
+| Validation | Zod (planned) |
+| UI components | shadcn/ui (planned) |
+| Package manager | pnpm 12 |
+| Deployment | Vercel |
+
+## Requirements
+
+- **Node.js** 20.9 or newer (developed on Node 26)
+- **pnpm** 12 — run `corepack enable` to activate the version pinned in `package.json`
+- **Git**
+- A **Supabase** project (only needed for pages that read data)
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+# 1. Install dependencies
+pnpm install
+
+# 2. Create your local environment file
+cp .env.example .env.local        # macOS / Linux
+Copy-Item .env.example .env.local # Windows PowerShell
+
+# 3. Start the development server
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`.env.local` is ignored by Git and must never be committed. Fill in both values
+from **Supabase Dashboard → Project Settings → API**:
 
-## Learn More
+| Variable | Description |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | The project URL, e.g. `https://<project-ref>.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The publishable (anon) key |
 
-To learn more about Next.js, take a look at the following resources:
+Only public keys belong in this file. The Supabase **service role key** must never
+appear in client-side code or in any committed file.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Available scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the development server with Turbopack on port 3000 |
+| `pnpm build` | Create an optimised production build |
+| `pnpm start` | Serve the production build |
+| `pnpm lint` | Run ESLint with the Next.js core-web-vitals and TypeScript rules |
+| `pnpm typecheck` | Run the TypeScript compiler without emitting files |
+| `pnpm format` | Format the codebase with Prettier |
+| `pnpm format:check` | Check formatting without writing changes |
 
-## Deploy on Vercel
+Before opening a pull request, run `pnpm lint`, `pnpm typecheck`, and
+`pnpm format:check`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+art-understood/
+├── src/
+│   ├── app/                  # Routes and layouts (App Router)
+│   │   ├── layout.tsx        # Root layout, loads global styles
+│   │   ├── page.tsx          # Home page
+│   │   ├── globals.css       # Tailwind entry point and theme tokens
+│   │   └── supabase-test/    # Temporary database connectivity check
+│   ├── lib/
+│   │   └── supabase/         # Supabase clients and query helpers
+│   └── types/
+│       └── database.types.ts # Generated Supabase database types
+├── supabase/
+│   ├── migrations/           # SQL schema and RLS policies
+│   └── config.jsonc          # Supabase CLI configuration
+├── public/
+│   └── artworks/             # Artwork images
+├── docs/
+│   └── project-inventory.md  # What has been built so far
+└── ...
+```
+
+Directories for shared components (`src/components/`), services
+(`src/services/`), and utilities (`src/lib/utils/`) will be added in Phase 5.
+
+## Styling
+
+The project uses **Tailwind CSS 4**, which is configured in CSS rather than in a
+JavaScript config file:
+
+- `src/app/globals.css` starts with `@import "tailwindcss";` and customises the
+  theme with `@theme`.
+- `next.config.ts` registers `@tailwindcss/turbopack` as a loader for `*.css`.
+
+Because styling is wired through Turbopack, a build that uses the webpack
+bundler instead (`next build --webpack`) will not process Tailwind utilities.
+There is intentionally no `tailwind.config.js` and no PostCSS configuration.
+
+## Code formatting
+
+Formatting is enforced with Prettier and [`.editorconfig`](.editorconfig):
+
+- 2-space indentation, double quotes, semicolons, trailing commas, 80 columns.
+- `prettier-plugin-tailwindcss` sorts Tailwind class names automatically.
+- ESLint stylistic rules that would conflict with Prettier are disabled through
+  `eslint-config-prettier`.
+- Generated files, the lockfile, static assets, and Markdown documents are
+  excluded in [`.prettierignore`](.prettierignore).
+
+## Database
+
+Schema changes live in `supabase/migrations/` and are applied with the Supabase
+CLI:
+
+```bash
+supabase link --project-ref <project-ref>
+supabase db push
+```
+
+Row Level Security is enabled for every table. Public learning content is
+readable by anonymous visitors; profiles, favourites, and progress are restricted
+to their owner.
+
+## Documentation
+
+| Document | Purpose |
+| --- | --- |
+| [technical-design.md](technical-design.md) | Architecture, data model, and page list |
+| [product-design.md](product-design.md) | Product scope, content, and UX decisions |
+| [development-task-list.md](development-task-list.md) | Phased task list and current status |
+| [docs/project-inventory.md](docs/project-inventory.md) | Inventory of existing implementation |
