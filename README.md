@@ -81,11 +81,13 @@ appear in client-side code or in any committed file.
 | `pnpm start` | Serve the production build |
 | `pnpm lint` | Run ESLint with the Next.js core-web-vitals and TypeScript rules |
 | `pnpm typecheck` | Run the TypeScript compiler without emitting files |
+| `pnpm test` | Run the Vitest unit test suite once |
+| `pnpm test:watch` | Run Vitest in watch mode while developing |
 | `pnpm format` | Format the codebase with Prettier |
 | `pnpm format:check` | Check formatting without writing changes |
 
-Before opening a pull request, run `pnpm lint`, `pnpm typecheck`, and
-`pnpm format:check`.
+Before opening a pull request, run `pnpm lint`, `pnpm typecheck`, `pnpm test`,
+and `pnpm format:check`.
 
 ## Project structure
 
@@ -98,7 +100,7 @@ art-understood/
 │   │   ├── globals.css       # Tailwind entry point and theme tokens
 │   │   └── supabase-test/    # Temporary database connectivity check
 │   ├── lib/
-│   │   └── supabase/         # Supabase clients and query helpers
+│   │   └── supabase/         # Supabase clients, environment access, queries
 │   └── types/
 │       └── database.types.ts # Generated Supabase database types
 ├── supabase/
@@ -106,6 +108,8 @@ art-understood/
 │   └── config.jsonc          # Supabase CLI configuration
 ├── public/
 │   └── artworks/             # Artwork images
+├── tests/
+│   └── lib/supabase/         # Unit tests, mirroring the src/ tree
 ├── docs/
 │   └── project-inventory.md  # What has been built so far
 └── ...
@@ -113,6 +117,48 @@ art-understood/
 
 Directories for shared components (`src/components/`), services
 (`src/services/`), and utilities (`src/lib/utils/`) will be added in Phase 5.
+
+## Data access
+
+All Supabase access goes through `src/lib/supabase/`:
+
+| Module | Use it from | Purpose |
+| --- | --- | --- |
+| `env.ts` | anywhere | Reads and validates the two public variables, throwing a helpful error when one is missing |
+| `client.ts` | Client Components | `createClient()` returns the shared browser client |
+| `server.ts` | Server Components, Server Actions, Route Handlers | `await createClient()` returns a per-request client that carries the user's cookies |
+| `queries.ts` | server or browser | Read helpers such as `listArtworks` and `getArtworkById` |
+
+`env.ts` deliberately reads `process.env.NEXT_PUBLIC_SUPABASE_URL` and
+`process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` literally: Next.js only
+inlines public variables that are referenced statically.
+
+Query helpers take the client as their first argument instead of importing one,
+so the same helper works on both sides and can be unit tested with a stand-in
+client. They never throw for a failed query; they return a discriminated result:
+
+```ts
+const result = await listArtworks(supabase, { limit: 5 });
+
+if (!result.ok) {
+  // result.error is the message from Postgres or the network
+} else {
+  // result.data is the list of artworks
+}
+```
+
+## Testing
+
+Unit tests use [Vitest](https://vitest.dev) and live in the `tests/` folder,
+mirroring the source tree — for example `tests/lib/supabase/queries.test.ts`
+covers `src/lib/supabase/queries.ts`. They import the module under test through
+the `@/` alias, so test files never depend on relative paths. The suite covers the Supabase environment validation, both
+client factories, and the query helpers, including their failure paths.
+
+```bash
+pnpm test        # single run
+pnpm test:watch  # watch mode
+```
 
 ## Styling
 

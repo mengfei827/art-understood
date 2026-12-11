@@ -196,19 +196,19 @@ A task can be marked as Completed when:
 
 ## 2.1 Supabase Client
 
-- [ ] **T02.01 — Implement Browser Supabase Client**
+- [Completed] **T02.01 — Implement Browser Supabase Client**
   - Organize `src/lib/supabase/client.ts`.
   - Initialize the client using public environment variables.
   - Acceptance Criteria:
     - Browser-side code can access Supabase successfully.
 
-- [ ] **T02.02 — Implement Server Supabase Client**
+- [Completed] **T02.02 — Implement Server Supabase Client**
   - Create a server-side client based on the Next.js Server Components and Server Actions requirements.
   - Handle user sessions and cookies correctly.
   - Acceptance Criteria:
     - Server-side code can access Supabase securely when required.
 
-- [ ] **T02.03 — Standardize Supabase Initialization**
+- [Completed] **T02.03 — Standardize Supabase Initialization**
   - Centralize Supabase client initialization.
   - Avoid duplicating client initialization across pages.
   - Acceptance Criteria:
@@ -216,13 +216,13 @@ A task can be marked as Completed when:
 
 ## 2.2 Supabase Connection
 
-- [ ] **T02.04 — Verify Database Connection**
+- [Completed] **T02.04 — Verify Database Connection**
   - Implement a simple database query test.
   - Retrieve a record from Supabase.
   - Acceptance Criteria:
     - Next.js can successfully retrieve data from the database.
 
-- [ ] **T02.05 — Verify Error Handling**
+- [Completed] **T02.05 — Verify Error Handling**
   - Test database connection failures.
   - Test query failures.
   - Acceptance Criteria:

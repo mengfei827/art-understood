@@ -1,6 +1,6 @@
 # Existing Implementation Inventory
 
-**Reviewed:** 2026-12-10
+**Reviewed:** 2026-12-11
 **Purpose:** Record what already exists in the repository so later phases do not
 rebuild it. Produced for task **T00.07 — Review Existing Pages**.
 
@@ -76,21 +76,23 @@ so query helpers are mixed into the client directory.
 
 | File | Purpose | State |
 | --- | --- | --- |
-| `src/lib/supabase/client.ts` | Browser client via `createClient` from `@supabase/supabase-js` | **Broken: reads `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`** |
-| `src/lib/supabase/server.ts` | Server client via `createServerClient` from `@supabase/ssr`, cookie `getAll` / `setAll` | Working |
-| `src/lib/supabase/database.ts` | Three query helpers: `getPublishedLessons`, `getFeaturedArtworks`, `getArtworkById` | Written, but depends on the broken browser client |
+| `src/lib/supabase/env.ts` | Reads and validates the two public variables; throws `MissingSupabaseEnvError` | Working |
+| `src/lib/supabase/client.ts` | Browser client via `createBrowserClient` from `@supabase/ssr` | Working (Phase 2, T02.01) |
+| `src/lib/supabase/server.ts` | Server client via `createServerClient` from `@supabase/ssr`, cookie `getAll` / `setAll` | Working (Phase 2, T02.02) |
+| `src/lib/supabase/queries.ts` | `listArtworks`, `getArtworkById`, `getPublishedLessons`; take a client and return `{ ok, data }` or `{ ok: false, error }` | Working (Phase 2, T02.03) |
 
 Notes:
 
-- `client.ts` is not imported anywhere; the import in `supabase-test/page.tsx`
-  is commented out. It must be corrected in **T02.01** before browser-side code
-  can use it: the `EXPO_PUBLIC_` prefix belongs to a future Expo app, and the
-  `NEXT_PUBLIC_` prefix is what Next.js exposes to the browser.
+- The browser client previously read `EXPO_PUBLIC_*` variables, which Next.js
+  never exposes. It now reads the `NEXT_PUBLIC_*` pair through `env.ts`.
 - `server.ts` swallows cookie-write errors in a `try/catch` and expects a
   Next.js proxy to refresh sessions once authentication exists.
-- `database.ts` holds raw PostgREST queries that the technical design wants in
-  `src/services/` (Phase 5). It also selects `lessons.slug`, which exists, and
-  `artworks.art_movements(...)`, which matches the migration.
+- The superseded `src/lib/supabase/database.ts` was replaced by `queries.ts`.
+  Those helpers still belong in `src/services/` per the technical design
+  (Phase 5, T05.04).
+- Query helpers accept the client as an argument rather than importing a
+  singleton, so both the browser and server clients can use them and they can be
+  tested with a stand-in client.
 
 ## 4. Types
 
@@ -104,9 +106,9 @@ Notes:
 
 - One migration: `supabase/migrations/20261126092735_create_art_app_schema.sql`
   (484 lines).
-- The migration begins with `drop table if exists public.artworks;` to remove the
-  starter table. **This is not idempotent for real data** — running it again on a
-  populated database destroys artwork rows.
+- The migration's leading `drop table if exists public.artworks;` statement is
+  now commented out, so re-running the migration no longer destroys artwork
+  rows.
 - Supabase CLI project is linked (`supabase/.temp/linked-project.json`), and
   `supabase/config.jsonc` is present.
 
@@ -160,20 +162,22 @@ Task **T03.01** cannot be marked complete until these names are reconciled.
 | Tailwind CSS | 4.3.3, CSS-first, loaded via the `@tailwindcss/turbopack` loader |
 | ESLint | 9 flat config, `eslint-config-next` + `eslint-config-prettier` |
 | Prettier | 3.x with `prettier-plugin-tailwindcss` (Phase 1, T01.03) |
-| Tests | **None configured** (Vitest, RTL, and Playwright are Phase 11) |
+| Tests | Vitest 5 configured (`pnpm test`); 21 unit tests under `tests/lib/supabase/`, mirroring `src/`. RTL and Playwright are Phase 11 |
 | Package manager | pnpm 12.23.0 via `packageManager` |
 
 `next.config.ts` enables `cacheComponents`, `partialPrefetching`, and the
 experimental `agentFeedback` flag, and registers the Tailwind Turbopack loader
 for `*.css`.
 
-## 8. Issues to resolve before Phase 2
+## 8. Issues carried into later phases
 
-1. `src/lib/supabase/client.ts` uses `EXPO_PUBLIC_*` variables — see T02.01.
-2. `profiles` / `quiz_attempts` naming mismatch with the design — see T03.01.
-3. `/supabase-test` is a temporary page and must be removed before launch.
-4. The migration's leading `drop table` makes re-running destructive.
-5. `public/artworks/` is not committed, so a fresh clone has no artwork images.
-6. `@tailwindcss/cli` is an unused runtime dependency that also pulls a second
+1. `profiles` / `quiz_attempts` naming mismatch with the design — see T03.01.
+2. `/supabase-test` is a temporary page and must be removed before launch.
+3. `public/artworks/` is not committed, so a fresh clone has no artwork images.
+4. `@tailwindcss/cli` is an unused runtime dependency that also pulls a second
    copy of `tailwindcss` (4.3.5 alongside 4.3.3).
-7. Root layout metadata is still the create-next-app default.
+5. Root layout metadata is still the create-next-app default.
+6. `queries.ts` is an interim home for data access; the technical design puts
+   these helpers in `src/services/` (Phase 5).
+7. No Next.js proxy refreshes Supabase sessions yet; that arrives with
+   authentication in Phase 8.

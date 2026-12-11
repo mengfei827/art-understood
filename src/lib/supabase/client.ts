@@ -1,7 +1,20 @@
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "../../types/database.types";
+"use client";
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL!;
-const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+import { createBrowserClient } from "@supabase/ssr";
 
-export const supabase = createClient<Database>(supabaseUrl, supabaseKey);
+import type { Database } from "@/types/database.types";
+
+import { getSupabaseEnv } from "./env";
+
+/**
+ * Supabase client for Client Components and other browser-side code.
+ *
+ * `createBrowserClient` memoises one instance per URL and key, so calling this
+ * from several components does not create several clients or several auth
+ * listeners. Server-side code must use `@/lib/supabase/server` instead.
+ */
+export function createClient() {
+  const { url, publishableKey } = getSupabaseEnv();
+
+  return createBrowserClient<Database>(url, publishableKey);
+}
