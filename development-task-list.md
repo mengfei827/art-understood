@@ -237,7 +237,7 @@ A task can be marked as Completed when:
 
 ## 3.1 Database Schema Design
 
-- [ ] **T03.01 — Finalize Database Field Definitions**
+- [Completed] **T03.01 — Finalize Database Field Definitions**
   - Define all fields for the 10 database tables.
   - Confirm field types, nullability, and default values.
   - Define primary keys, foreign keys, and unique constraints.
@@ -245,7 +245,7 @@ A task can be marked as Completed when:
   - Acceptance Criteria:
     - A complete and executable database schema is documented.
 
-- [ ] **T03.02 — Define Database Relationships**
+- [Completed] **T03.02 — Define Database Relationships**
   - Artist → Artworks: One-to-Many.
   - Artwork → Lesson: One-to-One, or another relationship consistent with the confirmed data model.
   - Lesson → Observations: One-to-Many.
@@ -257,13 +257,13 @@ A task can be marked as Completed when:
 
 ## 3.2 Create Database Tables
 
-- [ ] **T03.03 — Create `artists` Table**
+- [Completed] **T03.03 — Create `artists` Table**
   - Store artist information.
   - Define the primary key and required constraints.
   - Acceptance Criteria:
     - Artist records can be created and queried successfully.
 
-- [ ] **T03.04 — Create `artworks` Table**
+- [Completed] **T03.04 — Create `artworks` Table**
   - Create fields for artwork information.
   - Include `id`, `title`, `artist_id`, `year`, `medium`, `dimensions`, and `description`.
   - Include `image_url`, `image_source`, `image_license`, `image_attribution`, and `created_at`.
@@ -272,50 +272,50 @@ A task can be marked as Completed when:
     - Artwork records can be associated with artists.
     - Image source and copyright information can be stored.
 
-- [ ] **T03.05 — Create `lessons` Table**
+- [Completed] **T03.05 — Create `lessons` Table**
   - Store learning content associated with each artwork.
   - Establish the relationship with `artworks`.
   - Acceptance Criteria:
     - An artwork can be associated with its lesson.
 
-- [ ] **T03.06 — Create `observations` Table**
+- [Completed] **T03.06 — Create `observations` Table**
   - Store visual observation content for lessons.
   - Establish the relationship with `lessons`.
   - Acceptance Criteria:
     - A lesson can contain multiple observations.
 
-- [ ] **T03.07 — Create `quiz_questions` Table**
+- [Completed] **T03.07 — Create `quiz_questions` Table**
   - Store quiz questions.
   - Establish the relationship with `lessons`.
   - Acceptance Criteria:
     - A lesson can contain multiple quiz questions.
 
-- [ ] **T03.08 — Create `quiz_options` Table**
+- [Completed] **T03.08 — Create `quiz_options` Table**
   - Store answer options for each quiz question.
   - Establish the relationship with `quiz_questions`.
   - Acceptance Criteria:
     - Each quiz question can contain multiple answer options.
 
-- [ ] **T03.09 — Create `user_profiles` Table**
+- [Completed] **T03.09 — Create `user_profiles` Table**
   - Store additional user information.
   - Establish the relationship with Supabase Auth users.
   - Acceptance Criteria:
     - Each user can be associated with their own profile.
 
-- [ ] **T03.10 — Create `favorites` Table**
+- [Completed] **T03.10 — Create `favorites` Table**
   - Store users' favorite artworks.
   - Establish the relationship between users and artworks.
   - Prevent the same user from saving the same artwork multiple times.
   - Acceptance Criteria:
     - User favorites can be saved and retrieved successfully.
 
-- [ ] **T03.11 — Create `user_progress` Table**
+- [Completed] **T03.11 — Create `user_progress` Table**
   - Store users' lesson progress.
   - Establish the relationship between users and lessons.
   - Acceptance Criteria:
     - User learning progress can be saved and retrieved.
 
-- [ ] **T03.12 — Create `quiz_attempts` Table**
+- [Completed] **T03.12 — Create `quiz_attempts` Table**
   - Store users' quiz attempts and results.
   - Establish the required relationships with users and quiz-related data.
   - Acceptance Criteria:
@@ -323,19 +323,19 @@ A task can be marked as Completed when:
 
 ## 3.3 Migration Management
 
-- [ ] **T03.13 — Create Database Migrations**
+- [Completed] **T03.13 — Create Database Migrations**
   - Place database creation SQL files in `supabase/migrations/`.
   - Organize migrations according to table dependencies.
   - Acceptance Criteria:
     - The database schema can be recreated using migration files.
 
-- [ ] **T03.14 — Create Seed SQL**
+- [Completed] **T03.14 — Create Seed SQL**
   - Create `supabase/seed.sql`.
   - Prepare initial test data.
   - Acceptance Criteria:
     - Test data can be imported into the development database.
 
-- [ ] **T03.15 — Verify Database Schema**
+- [Completed] **T03.15 — Verify Database Schema**
   - Check all 10 tables.
   - Verify foreign key relationships.
   - Verify unique constraints and required indexes.
@@ -344,27 +344,27 @@ A task can be marked as Completed when:
 
 ## 3.4 Database Security
 
-- [ ] **T03.16 — Enable RLS on User Data Tables**
+- [Completed] **T03.16 — Enable RLS on User Data Tables**
   - Enable Row Level Security on `user_profiles`, `favorites`, `user_progress`, and `quiz_attempts`.
   - Acceptance Criteria:
     - RLS is enabled on all user-related tables.
 
-- [ ] **T03.17 — Configure User Data Read Policies**
+- [Completed] **T03.17 — Configure User Data Read Policies**
   - Allow users to read only their own profiles and learning records.
   - Acceptance Criteria:
     - Users cannot read another user's private data.
 
-- [ ] **T03.18 — Configure User Data Write Policies**
+- [Completed] **T03.18 — Configure User Data Write Policies**
   - Allow users to create, update, and delete only their own favorites, progress, and quiz records.
   - Acceptance Criteria:
     - Cross-user write operations are rejected.
 
-- [ ] **T03.19 — Configure Public Content Access Policies**
+- [Completed] **T03.19 — Configure Public Content Access Policies**
   - Define which artists, artworks, and lessons can be accessed by unauthenticated users.
   - Acceptance Criteria:
     - Guests can access public learning content.
 
-- [ ] **T03.20 — Verify Sensitive Key Security**
+- [Completed] **T03.20 — Verify Sensitive Key Security**
   - Review frontend code and environment variables.
   - Ensure that the Supabase Service Role Key is never exposed in browser-side code.
   - Acceptance Criteria:

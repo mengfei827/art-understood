@@ -105,10 +105,12 @@ art-understood/
 │       └── database.types.ts # Generated Supabase database types
 ├── supabase/
 │   ├── migrations/           # SQL schema and RLS policies
+│   ├── seed.sql              # Development seed data (run by `supabase db reset`)
 │   └── config.jsonc          # Supabase CLI configuration
 ├── public/
 │   └── artworks/             # Artwork images
 ├── tests/
+│   ├── db/                   # Migration and constraint tests (PGlite)
 │   └── lib/supabase/         # Unit tests, mirroring the src/ tree
 ├── docs/
 │   └── project-inventory.md  # What has been built so far
@@ -152,7 +154,13 @@ if (!result.ok) {
 Unit tests use [Vitest](https://vitest.dev) and live in the `tests/` folder,
 mirroring the source tree — for example `tests/lib/supabase/queries.test.ts`
 covers `src/lib/supabase/queries.ts`. They import the module under test through
-the `@/` alias, so test files never depend on relative paths. The suite covers the Supabase environment validation, both
+the `@/` alias, so test files never depend on relative paths.
+
+Database tests in `tests/db/` execute the real SQL in `supabase/migrations/`
+against an in-memory Postgres ([PGlite](https://pglite.dev)), using a small stub
+of Supabase's `auth` schema. They fail if a migration stops applying, if a table
+or constraint disappears, or if a policy-relevant rule such as the cascade
+behaviour changes. The suite covers the Supabase environment validation, both
 client factories, and the query helpers, including their failure paths.
 
 ```bash
@@ -194,9 +202,15 @@ supabase link --project-ref <project-ref>
 supabase db push
 ```
 
+`supabase/seed.sql` holds the development content — 10 artworks with their
+published lessons, observations, and quiz questions. It is loaded automatically
+by `supabase db reset` (configured in `supabase/config.jsonc`) and is safe to
+apply more than once.
+
 Row Level Security is enabled for every table. Public learning content is
-readable by anonymous visitors; profiles, favourites, and progress are restricted
-to their owner.
+readable by anonymous visitors; profiles, favourites, progress, and quiz
+attempts are restricted to their owner. The complete data dictionary lives in
+[docs/database-schema.md](docs/database-schema.md).
 
 ## Documentation
 
@@ -205,4 +219,6 @@ to their owner.
 | [technical-design.md](technical-design.md) | Architecture, data model, and page list |
 | [product-design.md](product-design.md) | Product scope, content, and UX decisions |
 | [development-task-list.md](development-task-list.md) | Phased task list and current status |
+| [docs/database-schema.md](docs/database-schema.md) | Data dictionary, relationships, and RLS policies |
+| [docs/security.md](docs/security.md) | Secret handling and data-access rules |
 | [docs/project-inventory.md](docs/project-inventory.md) | Inventory of existing implementation |

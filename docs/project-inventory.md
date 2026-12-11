@@ -104,39 +104,59 @@ Notes:
 
 ## 5. Database
 
-- One migration: `supabase/migrations/20261126092735_create_art_app_schema.sql`
-  (484 lines).
-- The migration's leading `drop table if exists public.artworks;` statement is
-  now commented out, so re-running the migration no longer destroys artwork
+- Two migrations:
+  - `supabase/migrations/20261126092735_create_art_app_schema.sql` — the
+    original schema, **applied** to the live project.
+  - `supabase/migrations/20261211192000_align_schema_with_design.sql` —
+    renames `profiles` to `user_profiles`, adds the missing `interact` section
+    type, and creates `quiz_attempts`. **Applied** to the live project on
+    2026-12-11.
+  - `supabase/migrations/20261211195000_rename_profile_constraints.sql` —
+    renames the `profiles_*` constraints that the table rename left behind.
+    **Not yet pushed.**
+- `src/types/database.types.ts` is stale: it still describes `profiles` and has
+  no `quiz_attempts`. Regenerate it with
+  `supabase gen types typescript --linked > src/types/database.types.ts`.
+- `supabase/seed.sql` recreates the development content — 9 artists,
+  9 movements, 10 artworks, 10 published lessons, 40 lesson sections,
+  30 observations, 10 quiz questions, and 30 quiz options. It is loaded by
+  `supabase db reset` and is idempotent.
+- The original migration's leading `drop table if exists public.artworks;`
+  statement is now commented out, so re-running it no longer destroys artwork
   rows.
 - Supabase CLI project is linked (`supabase/.temp/linked-project.json`), and
   `supabase/config.jsonc` is present.
+- The full data dictionary — every column, type, default, constraint, index,
+  relationship, and RLS policy — is in
+  [database-schema.md](database-schema.md).
 
-### Tables created (11)
+### Tables (12 total)
 
-`artists`, `art_movements`, `artworks`, `lessons`, `lesson_sections`,
+Live (11): `artists`, `art_movements`, `artworks`, `lessons`, `lesson_sections`,
 `observations`, `quiz_questions`, `quiz_options`, `profiles`, `favorites`,
 `user_progress`.
 
+Pending the second migration (2): `user_profiles` (renamed from `profiles`) and
+`quiz_attempts`.
+
 ### Differences from the design documents
 
-| Design document says | Migration actually has |
+| Design document says | Implemented |
 | --- | --- |
-| `user_profiles` | `profiles` |
-| `quiz_attempts` (quiz results) | **No such table** |
+| `user_profiles` | `user_profiles` (rename authored, pending push) |
+| `quiz_attempts` (quiz results) | Created in the second migration |
 | — | `art_movements` (extra) |
 | — | `lesson_sections` (extra) |
-| `artworks.year` | `artworks.year_created` (type `text`) |
-
-Task **T03.01** cannot be marked complete until these names are reconciled.
+| `artworks.year` | `artworks.year_created` (type `text`, documented in the schema doc) |
 
 ### Security
 
-- RLS is enabled on all 11 tables.
+- RLS is enabled on every table, including `quiz_attempts`.
 - Public read policies cover artists, movements, artworks, published lessons,
   and the published lesson's sections, observations, questions, and options.
-- Owner-only policies cover `profiles` (select/update), `favorites`
-  (select/insert/delete), and `user_progress` (select/insert/update/delete).
+- Owner-only policies cover `user_profiles` (select/update), `favorites`
+  (select/insert/delete), `user_progress` (select/insert/update/delete), and
+  `quiz_attempts` (select/insert/update/delete).
 - `public.handle_new_user()` plus an `auth.users` trigger creates a profile on
   sign-up.
 - No service-role key appears anywhere in the repository.
@@ -162,7 +182,7 @@ Task **T03.01** cannot be marked complete until these names are reconciled.
 | Tailwind CSS | 4.3.3, CSS-first, loaded via the `@tailwindcss/turbopack` loader |
 | ESLint | 9 flat config, `eslint-config-next` + `eslint-config-prettier` |
 | Prettier | 3.x with `prettier-plugin-tailwindcss` (Phase 1, T01.03) |
-| Tests | Vitest 5 configured (`pnpm test`); 21 unit tests under `tests/lib/supabase/`, mirroring `src/`. RTL and Playwright are Phase 11 |
+| Tests | Vitest 5 configured (`pnpm test`); 51 tests — 21 unit tests under `tests/lib/` and 30 database tests under `tests/db/` (PGlite: migrations, schema integrity, RLS, seed). RTL and Playwright are Phase 11 |
 | Package manager | pnpm 12.23.0 via `packageManager` |
 
 `next.config.ts` enables `cacheComponents`, `partialPrefetching`, and the
