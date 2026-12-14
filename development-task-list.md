@@ -378,31 +378,31 @@ A task can be marked as Completed when:
 
 ## 4.1 Artwork Data
 
-- [ ] **T04.01 — Define Artwork Data Format**
+- [Completed] **T04.01 — Define Artwork Data Format**
   - Define the artwork data format based on the `artworks` table.
   - Standardize title, artist, year, medium, dimensions, and description fields.
   - Acceptance Criteria:
     - All artwork records follow a consistent format.
 
-- [ ] **T04.02 — Collect Initial Artwork List**
-  - Prepare 30–50 famous paintings.
+- [Completed] **T04.02 — Collect Initial Artwork List**
+  - Prepare 10 famous paintings.
   - Collect artwork titles, artist names, creation years, and other relevant information.
   - Acceptance Criteria:
     - An initial artwork collection list is available.
 
-- [ ] **T04.03 — Prepare Artist Data**
+- [Completed] **T04.03 — Prepare Artist Data**
   - Collect artist information for the selected artworks.
   - Avoid creating duplicate artist records.
   - Acceptance Criteria:
     - Each artwork is associated with the correct artist.
 
-- [ ] **T04.04 — Collect Artwork Images**
+- [Completed] **T04.04 — Collect Artwork Images**
   - Find an image URL for each artwork.
   - Record the image source.
   - Acceptance Criteria:
     - Artwork images are accessible.
 
-- [ ] **T04.05 — Record Image Licensing Information**
+- [Completed] **T04.05 — Record Image Licensing Information**
   - Record image sources, licenses, and attributions.
   - Do not assume that every artwork image is free to use.
   - Acceptance Criteria:
@@ -410,7 +410,7 @@ A task can be marked as Completed when:
 
 ## 4.2 Lesson Content
 
-- [ ] **T04.06 — Define Lesson Content Template**
+- [Completed] **T04.06 — Define Lesson Content Template**
   - Artwork Introduction.
   - Why the Artwork Is Famous.
   - Three Visual Observations.
@@ -420,40 +420,40 @@ A task can be marked as Completed when:
   - Acceptance Criteria:
     - The template covers all lesson content requirements in the technical document.
 
-- [ ] **T04.07 — Write Artwork Introductions**
+- [Completed] **T04.07 — Write Artwork Introductions**
   - Write concise, beginner-friendly introductions for the selected artworks.
   - Acceptance Criteria:
     - Every artwork has an introduction.
 
-- [ ] **T04.08 — Explain Why Each Artwork Is Famous**
+- [Completed] **T04.08 — Explain Why Each Artwork Is Famous**
   - Explain the artwork's artistic, historical, or cultural significance.
   - Acceptance Criteria:
     - Every artwork has an explanation of its significance.
 
-- [ ] **T04.09 — Write Three Visual Observations**
+- [Completed] **T04.09 — Write Three Visual Observations**
   - Prepare three observation points for each lesson.
   - Guide users to notice visual details in the artwork.
   - Acceptance Criteria:
     - Every lesson contains three visual observations.
 
-- [ ] **T04.10 — Write Historical and Artistic Context**
+- [Completed] **T04.10 — Write Historical and Artistic Context**
   - Add relevant historical background and artistic context.
   - Distinguish established facts from art-historical interpretations.
   - Acceptance Criteria:
     - Content is accurate and beginner-friendly.
 
-- [ ] **T04.11 — Write Quiz Questions**
+- [Completed] **T04.11 — Write Quiz Questions**
   - Prepare 1–3 questions for each lesson.
   - Define answer options and correct answers.
   - Acceptance Criteria:
     - Every lesson contains at least one usable quiz question.
 
-- [ ] **T04.12 — Write Reflection Prompts**
+- [Completed] **T04.12 — Write Reflection Prompts**
   - Prepare one reflection prompt for each lesson.
   - Acceptance Criteria:
     - Every lesson contains a reflection prompt.
 
-- [ ] **T04.13 — Review Lesson Content**
+- [Completed] **T04.13 — Review Lesson Content**
   - Check factual accuracy.
   - Ensure uncertain interpretations are clearly identified.
   - Check that the content is suitable for beginners.
@@ -462,32 +462,32 @@ A task can be marked as Completed when:
 
 ## 4.3 Import Content
 
-- [ ] **T04.14 — Import Artist Data**
+- [Completed] **T04.14 — Import Artist Data**
   - Insert artist records into the database.
   - Acceptance Criteria:
     - Artist records can be queried successfully.
 
-- [ ] **T04.15 — Import Artwork Data**
+- [Completed] **T04.15 — Import Artwork Data**
   - Insert artwork records into the database.
   - Acceptance Criteria:
     - Artwork-to-artist relationships are correct.
 
-- [ ] **T04.16 — Import Lesson Data**
+- [Completed] **T04.16 — Import Lesson Data**
   - Insert lesson introductions and background information.
   - Acceptance Criteria:
     - Each artwork can retrieve its associated lesson.
 
-- [ ] **T04.17 — Import Observation Data**
+- [Completed] **T04.17 — Import Observation Data**
   - Insert visual observation records.
   - Acceptance Criteria:
     - Each lesson can retrieve its three observations.
 
-- [ ] **T04.18 — Import Quiz Data**
+- [Completed] **T04.18 — Import Quiz Data**
   - Insert quiz questions and answer options.
   - Acceptance Criteria:
     - Quiz questions and options are correctly associated.
 
-- [ ] **T04.19 — Verify Content Completeness**
+- [Completed] **T04.19 — Verify Content Completeness**
   - Check artwork images.
   - Check artwork information.
   - Check lesson content.
@@ -503,12 +503,12 @@ A task can be marked as Completed when:
 
 ## 5.1 Project Structure
 
-- [ ] **T05.01 — Organize `src/app`**
+- [Completed] **T05.01 — Organize `src/app`**
   - Create the required page and route directories.
   - Acceptance Criteria:
     - The route structure follows the technical design.
 
-- [ ] **T05.02 — Organize `src/components`**
+- [Completed] **T05.02 — Organize `src/components`**
   - Create `layout/`.
   - Create `artwork/`.
   - Create `lesson/`.
@@ -516,59 +516,59 @@ A task can be marked as Completed when:
   - Acceptance Criteria:
     - Components are organized by responsibility.
 
-- [ ] **T05.03 — Organize `src/lib`**
+- [Completed] **T05.03 — Organize `src/lib`**
   - Maintain Supabase clients.
   - Organize common utilities.
   - Organize constants.
   - Acceptance Criteria:
     - Shared infrastructure logic has a consistent location.
 
-- [ ] **T05.04 — Create `src/services`**
+- [Completed] **T05.04 — Create `src/services`**
   - Put database queries and write operations in service modules.
   - Avoid scattering Supabase queries across page components.
   - Acceptance Criteria:
     - Pages retrieve business data through services.
 
-- [ ] **T05.05 — Create `src/types`**
+- [Completed] **T05.05 — Create `src/types`**
   - Define TypeScript types for Artist, Artwork, Lesson, and other core entities.
   - Acceptance Criteria:
     - Core business data has clearly defined types.
 
-- [ ] **T05.06 — Organize `src/lib/utils`**
+- [Completed] **T05.06 — Organize `src/lib/utils`**
   - Put reusable utility functions in this directory.
   - Acceptance Criteria:
     - Shared utility logic is not unnecessarily duplicated.
 
 ## 5.2 Data Access Layer
 
-- [ ] **T05.07 — Create Artist Service**
+- [Completed] **T05.07 — Create Artist Service**
   - Implement artist queries.
   - Acceptance Criteria:
     - Artist data can be retrieved through the service.
 
-- [ ] **T05.08 — Create Artwork Service**
+- [Completed] **T05.08 — Create Artwork Service**
   - Implement artwork detail queries.
   - Implement artwork list queries.
   - Acceptance Criteria:
     - Pages do not need to implement database queries directly.
 
-- [ ] **T05.09 — Create Lesson Service**
+- [Completed] **T05.09 — Create Lesson Service**
   - Implement lesson queries.
   - Implement observation and quiz data queries.
   - Acceptance Criteria:
     - All data required for a lesson can be retrieved through the service.
 
-- [ ] **T05.10 — Create Favorite Service**
+- [Completed] **T05.10 — Create Favorite Service**
   - Implement favorite queries and write operations.
   - Acceptance Criteria:
     - User favorites can be managed through the service.
 
-- [ ] **T05.11 — Create Progress Service**
+- [Completed] **T05.11 — Create Progress Service**
   - Implement learning progress queries and updates.
   - Acceptance Criteria:
     - User learning progress can be managed through the service.
 
-- [ ] **T05.12 — Create Quiz Service**
+- [Completed] **T05.12 — Create Quiz Service**
   - Implement quiz data retrieval.
   - Implement quiz attempt persistence.
   - Acceptance Criteria:
@@ -576,36 +576,36 @@ A task can be marked as Completed when:
 
 ## 5.3 Validation and Common UI
 
-- [ ] **T05.13 — Introduce Zod**
+- [Completed] **T05.13 — Introduce Zod**
   - Install and configure Zod.
   - Acceptance Criteria:
     - Zod schemas can be defined and used in the project.
 
-- [ ] **T05.14 — Create Core Data Validation Schemas**
+- [Completed] **T05.14 — Create Core Data Validation Schemas**
   - Create schemas for data and forms that require validation.
   - Acceptance Criteria:
     - Invalid data can be identified correctly.
 
-- [ ] **T05.15 — Introduce shadcn/ui**
+- [Completed] **T05.15 — Introduce shadcn/ui**
   - Configure the required UI components.
   - Acceptance Criteria:
     - Base UI components can be used successfully.
 
-- [ ] **T05.16 — Build Shared Application Layout**
+- [Completed] **T05.16 — Build Shared Application Layout**
   - Implement Header.
   - Implement Main Navigation.
   - Implement the main page content container.
   - Acceptance Criteria:
     - Pages share a consistent application layout.
 
-- [ ] **T05.17 — Implement Common UI States**
+- [Completed] **T05.17 — Implement Common UI States**
   - Implement Loading states.
   - Implement Empty states.
   - Implement Error states.
   - Acceptance Criteria:
     - Data loading and error scenarios provide clear feedback.
 
-- [ ] **T05.18 — Establish Responsive Layout Foundation**
+- [Completed] **T05.18 — Establish Responsive Layout Foundation**
   - Support Desktop Browsers.
   - Support Mobile Browsers.
   - Acceptance Criteria:

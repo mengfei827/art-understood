@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 
-import { listArtworks } from "@/lib/supabase/queries";
+import { ErrorState } from "@/components/common/error-state";
+import { LoadingState } from "@/components/common/loading-state";
 import { createClient } from "@/lib/supabase/server";
+import { listArtworks } from "@/services/artworks";
 
 /**
  * Temporary diagnostic route: proves that Next.js can reach the Supabase
@@ -9,13 +11,11 @@ import { createClient } from "@/lib/supabase/server";
  */
 export default function SupabaseTestPage() {
   return (
-    <main className="min-h-screen bg-[#F7F4ED] p-10 text-[#25251F]">
-      <Suspense
-        fallback={<p className="text-[#637568]">Connecting to Supabase...</p>}
-      >
+    <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+      <Suspense fallback={<LoadingState label="Connecting to Supabase..." />}>
         <SupabaseTestContent />
       </Suspense>
-    </main>
+    </div>
   );
 }
 
@@ -24,10 +24,7 @@ async function SupabaseTestContent() {
 
   if (!result.ok) {
     return (
-      <>
-        <h1 className="text-2xl font-semibold">Supabase connection failed</h1>
-        <p className="mt-4 text-red-600">{result.error}</p>
-      </>
+      <ErrorState title="Supabase connection failed" message={result.error} />
     );
   }
 
@@ -35,11 +32,11 @@ async function SupabaseTestContent() {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold">
-        Supabase Connection Successful!
+      <h1 className="font-serif text-3xl font-semibold">
+        Supabase connection successful
       </h1>
 
-      <p className="mt-3 text-[#637568]">
+      <p className="mt-3 text-muted-foreground">
         Your Next.js application can read data from Supabase.
       </p>
 
@@ -47,16 +44,21 @@ async function SupabaseTestContent() {
 
       <ul className="mt-4 space-y-3">
         {artworks.map((artwork) => (
-          <li key={artwork.id} className="rounded-lg bg-white p-4 shadow-sm">
+          <li
+            key={artwork.id}
+            className="rounded-lg border border-border bg-card p-4 shadow-sm"
+          >
             <p className="font-medium">{artwork.title}</p>
-            <p className="text-sm text-gray-600">
-              {artwork.artists?.name ?? "Unknown artist"}
+            <p className="text-sm text-muted-foreground">
+              {artwork.artist?.name ?? "Unknown artist"}
             </p>
           </li>
         ))}
       </ul>
 
-      {artworks.length === 0 && <p className="mt-4">No artworks found yet.</p>}
+      {artworks.length === 0 && (
+        <p className="mt-4 text-muted-foreground">No artworks found yet.</p>
+      )}
     </>
   );
 }

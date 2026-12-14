@@ -71,15 +71,20 @@ are downloaded but never used; nothing applies `font-sans` or `font-mono`.
 
 ## 3. Data access layer
 
-Everything lives in `src/lib/supabase/`; there is no `src/services/` module yet,
-so query helpers are mixed into the client directory.
+Supabase clients live in `src/lib/supabase/`; every query a page needs lives in
+`src/services/` (Phase 5).
 
 | File | Purpose | State |
 | --- | --- | --- |
-| `src/lib/supabase/env.ts` | Reads and validates the two public variables; throws `MissingSupabaseEnvError` | Working |
+| `src/lib/supabase/env.ts` | Reads and validates the two public variables; throws `MissingSupabaseEnvError` | Working (Phase 2, T02.01) |
 | `src/lib/supabase/client.ts` | Browser client via `createBrowserClient` from `@supabase/ssr` | Working (Phase 2, T02.01) |
 | `src/lib/supabase/server.ts` | Server client via `createServerClient` from `@supabase/ssr`, cookie `getAll` / `setAll` | Working (Phase 2, T02.02) |
-| `src/lib/supabase/queries.ts` | `listArtworks`, `getArtworkById`, `getPublishedLessons`; take a client and return `{ ok, data }` or `{ ok: false, error }` | Working (Phase 2, T02.03) |
+| `src/services/artworks.ts` | `listArtworks`, `getArtworkById` | Working (Phase 5, T05.08) |
+| `src/services/artists.ts` | `listArtists`, `getArtistBySlug` | Working (Phase 5, T05.07) |
+| `src/services/lessons.ts` | `listPublishedLessons`, `getLessonById` (lesson + steps + observations + quiz) | Working (Phase 5, T05.09) |
+| `src/services/favorites.ts` | `listFavoriteArtworks`, `addFavorite`, `removeFavorite`, `isFavorited` | Working (Phase 5, T05.10) |
+| `src/services/progress.ts` | `getProgressForUser`, `getLessonProgress`, `saveProgress`, `markLessonComplete` | Working (Phase 5, T05.11) |
+| `src/services/quiz.ts` | `getQuizForLesson`, `gradeQuiz`, `saveQuizAttempt`, `listQuizAttempts` | Working (Phase 5, T05.12) |
 
 Notes:
 
@@ -87,12 +92,27 @@ Notes:
   never exposes. It now reads the `NEXT_PUBLIC_*` pair through `env.ts`.
 - `server.ts` swallows cookie-write errors in a `try/catch` and expects a
   Next.js proxy to refresh sessions once authentication exists.
-- The superseded `src/lib/supabase/database.ts` was replaced by `queries.ts`.
-  Those helpers still belong in `src/services/` per the technical design
-  (Phase 5, T05.04).
-- Query helpers accept the client as an argument rather than importing a
-  singleton, so both the browser and server clients can use them and they can be
-  tested with a stand-in client.
+- The Phase 2 stop-gap `src/lib/supabase/queries.ts` (which replaced
+  `database.ts`) was superseded by the service modules and deleted.
+- Services accept the client as an argument rather than importing a singleton,
+  so both the browser and server clients can use them and they can be tested
+  with a stand-in client.
+- Services return `Result<T>` from `src/lib/result.ts` and never throw for a
+  failed query.
+
+## 3b. Interface layer
+
+| Path | Contents |
+| --- | --- |
+| `src/components/ui/` | shadcn/ui primitives: `Button`, `Card`, `Badge` |
+| `src/components/layout/` | `SiteHeader`, `SiteFooter`, `NavLink` |
+| `src/components/artwork/` | `ArtworkCard` |
+| `src/components/lesson/` | `LessonStepIndicator` |
+| `src/components/common/` | `LoadingState`, `EmptyState`, `ErrorState` |
+| `src/lib/utils/` | `cn()` and `toErrorMessage()` |
+| `src/lib/constants/` | Site metadata, main navigation, lesson steps, layout tokens |
+| `src/lib/validation/` | Zod schemas for primitives, auth, and learning actions |
+| `src/types/domain.ts` | Camel-cased shapes returned by the services |
 
 ## 4. Types
 
@@ -182,7 +202,7 @@ Pending the second migration (2): `user_profiles` (renamed from `profiles`) and
 | Tailwind CSS | 4.3.3, CSS-first, loaded via the `@tailwindcss/turbopack` loader |
 | ESLint | 9 flat config, `eslint-config-next` + `eslint-config-prettier` |
 | Prettier | 3.x with `prettier-plugin-tailwindcss` (Phase 1, T01.03) |
-| Tests | Vitest 5 configured (`pnpm test`); 51 tests — 21 unit tests under `tests/lib/` and 30 database tests under `tests/db/` (PGlite: migrations, schema integrity, RLS, seed). RTL and Playwright are Phase 11 |
+| Tests | Vitest 5 configured (`pnpm test`); 109 tests — 61 unit, service, and validation tests under `tests/lib` and `tests/services`, 18 component tests under `tests/components` (jsdom), and 30 database tests under `tests/db` (PGlite) |
 | Package manager | pnpm 12.23.0 via `packageManager` |
 
 `next.config.ts` enables `cacheComponents`, `partialPrefetching`, and the
@@ -191,13 +211,15 @@ for `*.css`.
 
 ## 8. Issues carried into later phases
 
-1. `profiles` / `quiz_attempts` naming mismatch with the design — see T03.01.
-2. `/supabase-test` is a temporary page and must be removed before launch.
-3. `public/artworks/` is not committed, so a fresh clone has no artwork images.
-4. `@tailwindcss/cli` is an unused runtime dependency that also pulls a second
+1. `/supabase-test` is a temporary page and must be removed before launch.
+2. `public/artworks/` is not committed, so a fresh clone has no artwork images.
+3. `@tailwindcss/cli` is an unused runtime dependency that also pulls a second
    copy of `tailwindcss` (4.3.5 alongside 4.3.3).
-5. Root layout metadata is still the create-next-app default.
-6. `queries.ts` is an interim home for data access; the technical design puts
-   these helpers in `src/services/` (Phase 5).
-7. No Next.js proxy refreshes Supabase sessions yet; that arrives with
+4. Main navigation links to `/explore`, `/collection`, and `/learning`, which do
+   not exist yet — those routes arrive in Phases 6, 8, and 10.
+5. No Next.js proxy refreshes Supabase sessions yet; that arrives with
    authentication in Phase 8.
+6. The theme has no dark palette; `globals.css` defines a single warm light
+   palette. A dark theme needs its own token values before it is re-enabled.
+7. `quiz_options.is_correct` is readable by guests (documented in
+   `docs/security.md`); server-side grading would need a database function.

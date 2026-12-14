@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated from the database by the Supabase CLI.
+    "src/types/database.types.ts",
   ]),
 ]);
 

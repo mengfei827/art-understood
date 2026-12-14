@@ -95,14 +95,23 @@ and `pnpm format:check`.
 art-understood/
 ├── src/
 │   ├── app/                  # Routes and layouts (App Router)
-│   │   ├── layout.tsx        # Root layout, loads global styles
+│   │   ├── layout.tsx        # Root layout: header, main, footer
 │   │   ├── page.tsx          # Home page
 │   │   ├── globals.css       # Tailwind entry point and theme tokens
 │   │   └── supabase-test/    # Temporary database connectivity check
+│   ├── components/
+│   │   ├── ui/               # shadcn/ui primitives (Button, Card, Badge)
+│   │   ├── layout/           # Header, footer, and navigation
+│   │   ├── artwork/          # Artwork card
+│   │   ├── lesson/           # Lesson step indicator
+│   │   └── common/           # Loading, empty, and error states
 │   ├── lib/
-│   │   └── supabase/         # Supabase clients, environment access, queries
-│   └── types/
-│       └── database.types.ts # Generated Supabase database types
+│   │   ├── supabase/         # Supabase clients and environment access
+│   │   ├── utils/            # cn() and error helpers
+│   │   ├── constants/        # Site metadata and navigation
+│   │   └── validation/       # Zod schemas
+│   ├── services/             # Database reads and writes
+│   └── types/                # Generated database types and domain models
 ├── supabase/
 │   ├── migrations/           # SQL schema and RLS policies
 │   ├── seed.sql              # Development seed data (run by `supabase db reset`)
@@ -110,63 +119,94 @@ art-understood/
 ├── public/
 │   └── artworks/             # Artwork images
 ├── tests/
-│   ├── db/                   # Migration and constraint tests (PGlite)
-│   └── lib/supabase/         # Unit tests, mirroring the src/ tree
+│   ├── db/                   # Migration, RLS, and seed tests (PGlite)
+│   ├── services/             # Service layer tests
+│   ├── components/           # React component tests (jsdom + Testing Library)
+│   └── lib/                  # Validation and Supabase helper tests
 ├── docs/
 │   └── project-inventory.md  # What has been built so far
 └── ...
 ```
 
-Directories for shared components (`src/components/`), services
-(`src/services/`), and utilities (`src/lib/utils/`) will be added in Phase 5.
-
 ## Data access
 
-All Supabase access goes through `src/lib/supabase/`:
+Supabase access happens in two layers. The clients live in `src/lib/supabase/`;
+everything a page needs from the database lives in `src/services/`.
 
 | Module | Use it from | Purpose |
 | --- | --- | --- |
-| `env.ts` | anywhere | Reads and validates the two public variables, throwing a helpful error when one is missing |
-| `client.ts` | Client Components | `createClient()` returns the shared browser client |
-| `server.ts` | Server Components, Server Actions, Route Handlers | `await createClient()` returns a per-request client that carries the user's cookies |
-| `queries.ts` | server or browser | Read helpers such as `listArtworks` and `getArtworkById` |
+| `lib/supabase/env.ts` | anywhere | Reads and validates the two public variables, throwing a helpful error when one is missing |
+| `lib/supabase/client.ts` | Client Components | `createClient()` returns the shared browser client |
+| `lib/supabase/server.ts` | Server Components, Server Actions, Route Handlers | `await createClient()` returns a per-request client that carries the user's cookies |
+| `services/artworks.ts` | pages | `listArtworks`, `getArtworkById` |
+| `services/artists.ts` | pages | `listArtists`, `getArtistBySlug` |
+| `services/lessons.ts` | pages | `listPublishedLessons`, `getLessonById` (lesson, steps, observations, quiz in one call) |
+| `services/favorites.ts` | pages and actions | `listFavoriteArtworks`, `addFavorite`, `removeFavorite`, `isFavorited` |
+| `services/progress.ts` | pages and actions | `getProgressForUser`, `getLessonProgress`, `saveProgress`, `markLessonComplete` |
+| `services/quiz.ts` | pages and actions | `getQuizForLesson`, `gradeQuiz`, `saveQuizAttempt`, `listQuizAttempts` |
 
-`env.ts` deliberately reads `process.env.NEXT_PUBLIC_SUPABASE_URL` and
-`process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` literally: Next.js only
-inlines public variables that are referenced statically.
-
-Query helpers take the client as their first argument instead of importing one,
-so the same helper works on both sides and can be unit tested with a stand-in
-client. They never throw for a failed query; they return a discriminated result:
+Services take the client as their first argument rather than importing a
+singleton, so the same function works on the server and in the browser and can be
+tested with a stand-in client. They return the `Result` type from
+`src/lib/result.ts` and never throw for a failed query:
 
 ```ts
-const result = await listArtworks(supabase, { limit: 5 });
+const result = await listArtworks(supabase, { limit: 6 });
 
 if (!result.ok) {
   // result.error is the message from Postgres or the network
 } else {
-  // result.data is the list of artworks
+  // result.data is an ArtworkCard[]
 }
 ```
+
+`src/types/domain.ts` defines the shapes services return — camelCased and flat,
+so components never see raw column names or PostgREST join nesting.
 
 ## Testing
 
 Unit tests use [Vitest](https://vitest.dev) and live in the `tests/` folder,
-mirroring the source tree — for example `tests/lib/supabase/queries.test.ts`
-covers `src/lib/supabase/queries.ts`. They import the module under test through
-the `@/` alias, so test files never depend on relative paths.
+mirroring the source tree — for example `tests/services/artworks.test.ts`
+covers `src/services/artworks.ts`. They import the module under test through the
+`@/` alias, so test files never depend on relative paths.
 
 Database tests in `tests/db/` execute the real SQL in `supabase/migrations/`
 against an in-memory Postgres ([PGlite](https://pglite.dev)), using a small stub
 of Supabase's `auth` schema. They fail if a migration stops applying, if a table
 or constraint disappears, or if a policy-relevant rule such as the cascade
-behaviour changes. The suite covers the Supabase environment validation, both
-client factories, and the query helpers, including their failure paths.
+behaviour changes.
+
+Component tests in `tests/components/` render with Testing Library in jsdom.
+They cover the shared loading, empty, and error states, the artwork card, the
+header navigation, and the lesson step indicator.
 
 ```bash
 pnpm test        # single run
 pnpm test:watch  # watch mode
 ```
+
+## UI components
+
+The project follows the [shadcn/ui](https://ui.shadcn.com) convention: components
+are copied into the repository rather than installed as a package, so they can be
+edited freely.
+
+- `components.json` holds the shadcn configuration (style, aliases, CSS file).
+- `src/lib/utils/cn.ts` merges Tailwind classes and is used by every component.
+- `src/components/ui/` holds the primitives in use: `Button`, `Card`, `Badge`.
+- Theme tokens (`--primary`, `--muted`, `--border`, …) are declared in
+  `src/app/globals.css` and exposed through `@theme inline`, so components use
+  `bg-primary` and `text-muted-foreground` instead of raw hex values.
+
+Add a component by copying it from the shadcn documentation into
+`src/components/ui/`, or with the CLI:
+
+```bash
+pnpm dlx shadcn@latest add dialog
+```
+
+`Button` intentionally does not implement `asChild`: style a `next/link` with
+`buttonVariants()` rather than nesting interactive elements.
 
 ## Styling
 

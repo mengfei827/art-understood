@@ -1,30 +1,29 @@
+import { Badge } from "@/components/ui/badge";
+import { SITE } from "@/lib/constants/site";
+
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#F7F4ED] px-6 text-center">
-      <div className="max-w-2xl">
-        <p className="mb-4 text-sm font-medium tracking-[0.25em] text-[#A67C52] uppercase">
-          Art Appreciation, Made Simple
-        </p>
+    <section className="mx-auto flex w-full max-w-2xl flex-col items-center px-4 py-20 text-center sm:px-6 lg:py-28">
+      <p className="mb-4 text-sm font-medium tracking-[0.25em] text-primary uppercase">
+        Art Appreciation, Made Simple
+      </p>
 
-        <h1 className="mb-6 font-serif text-5xl font-semibold tracking-tight text-[#25251F] sm:text-6xl">
-          Art, Understood.
-        </h1>
+      <h1 className="mb-6 font-serif text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+        {SITE.name}
+      </h1>
 
-        <p className="mb-8 text-lg leading-relaxed text-[#637568]">
-          A little art. A deeper perspective.
-        </p>
+      <p className="mb-4 text-lg leading-relaxed text-muted-foreground">
+        {SITE.tagline}
+      </p>
 
-        <p className="text-base leading-7 text-[#25251F]">
-          Discover famous artworks, learn how to look at them, and develop your
-          own appreciation of art.
-        </p>
+      <p className="mb-10 max-w-xl text-base leading-7">
+        Discover famous artworks, learn how to look at them, and develop your
+        own appreciation of art.
+      </p>
 
-        <div className="mt-10">
-          <span className="rounded-full bg-[#A67C52] px-8 py-3 text-sm font-medium text-white">
-            Coming Soon
-          </span>
-        </div>
-      </div>
-    </main>
+      <Badge variant="secondary" className="px-4 py-1.5 text-sm">
+        Coming soon
+      </Badge>
+    </section>
   );
 }
