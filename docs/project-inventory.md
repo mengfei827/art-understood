@@ -14,60 +14,71 @@ Related documents: [technical-design.md](../technical-design.md),
 
 | Route | File | State | Notes |
 | --- | --- | --- | --- |
-| `/` | `src/app/page.tsx` | Implemented (placeholder) | Static hero. No data fetching. |
+| `/` | `src/app/page.tsx` | Implemented (Phase 6) | Today's featured artwork, chosen by the daily rotation rule. |
+| `/explore` | `src/app/explore/page.tsx` | Implemented (Phase 6) | Grid of every artwork with loading, empty, and error states. |
+| `/artworks/[id]` | `src/app/artworks/[id]/page.tsx` | Implemented (Phase 6) | Image, metadata, provenance, artwork not-found screen, lesson entry point. |
 | `/supabase-test` | `src/app/supabase-test/page.tsx` | Implemented (temporary) | Diagnostic page that reads five artwork rows. Remove before launch. |
 
-Routes defined in the technical design but **not yet created**: `/explore`,
-`/artworks/[id]`, `/lessons/[id]/intro`, `/lessons/[id]/observe`,
-`/lessons/[id]/understand`, `/lessons/[id]/quiz`, `/lessons/[id]/complete`,
-`/collection`, `/learning`, `/login`, `/signup`.
+Routes defined in the technical design but **not yet created**:
+`/lessons/[id]/intro`, `/lessons/[id]/observe`, `/lessons/[id]/understand`,
+`/lessons/[id]/quiz`, `/lessons/[id]/complete`, `/collection`, `/learning`,
+`/login`, `/signup`.
 
-There is no `not-found.tsx`, `error.tsx`, `loading.tsx`, `sitemap.ts`, or
-`robots.ts` anywhere in `src/app`.
+Route-level files present: `src/app/artworks/[id]/not-found.tsx`. There is no
+`error.tsx`, `loading.tsx`, `sitemap.ts`, or `robots.ts` yet.
 
 ### `/` — Home
 
-- Renders a centred hero: eyebrow text, `h1` "Art, Understood.", tagline,
-  a short paragraph, and a "Coming Soon" pill.
-- All copy is hardcoded; the page does not touch Supabase.
-- Uses Tailwind utility classes with hardcoded brand colours (`#F7F4ED`,
-  `#A67C52`, `#25251F`, `#637568`) rather than the theme tokens in
-  `globals.css`.
-- The "Coming Soon" element is a `<span>`, not a link or button.
+- Server Component. The static shell renders a small header; the featured
+  artwork streams inside a `<Suspense>` boundary with a loading state.
+- Calls `connection()` so the section renders per request, then
+  `getDailyFeaturedArtwork` from `src/services/daily-artwork.ts`.
+- Shows the artwork image, title, artist, year, introduction (the lesson
+  introduction, falling back to the artwork description), a "Start the lesson"
+  link when a published lesson exists, and an image-source credit.
+- Error state offers a link to Explore; an empty collection shows an empty state.
+
+### `/explore`
+
+- Lists every artwork newest first using `listArtworks`.
+- Responsive grid: one column on mobile, two at `sm`, three at `lg`.
+- Loading state inside `<Suspense>`; empty and error states with actions.
+
+### `/artworks/[id]`
+
+- Breadcrumb, large image, title, artist, year, medium, dimensions, movement,
+  collection link, description, and image licence/attribution/source.
+- Shows the artist biography when one is recorded.
+- "Start the lesson · N min" when the artwork has a published lesson, otherwise
+  a "Lesson coming soon" badge.
+- A missing id renders the route's `not-found.tsx`. Because the route streams,
+  the HTTP status is 200 even for that screen (see §8).
 
 ### `/supabase-test` — Database connectivity check
 
 - Server Component wrapped in `<Suspense>` with a "Connecting to Supabase…"
-  fallback (required because the query is awaited).
-- Calls `createClient()` from `src/lib/supabase/server.ts`.
-- Selects `id, title, artist_id, image_source` from `artworks`, limited to 5
-  rows.
-- Renders three states: error (`error.message` in red), empty ("No artworks
-  found yet."), and a list of artwork titles with their image source.
+  fallback.
+- Calls `createClient()` from `src/lib/supabase/server.ts` and `listArtworks`.
+- Renders three states: error, empty, and a list of artwork titles.
 - Not linked from anywhere; reachable only by typing the URL.
 
 ## 2. Layout and shared components
 
 | Item | Status |
 | --- | --- |
-| Root layout (`src/app/layout.tsx`) | Implemented |
-| Reusable components | **None** |
-| `src/components/` | Does not exist |
-| Header / navigation | Does not exist |
-| Loading, empty, or error components | None; each page handles states inline |
+| Root layout (`src/app/layout.tsx`) | Implemented: skip link, header, main, footer |
+| Reusable components | `src/components/` — 11 components across `ui`, `layout`, `artwork`, `lesson`, `common` |
+| Header / navigation | Implemented (sticky, responsive, active link) |
+| Loading, empty, or error components | `LoadingState`, `EmptyState`, `ErrorState` |
 
 The root layout:
 
 - Loads `globals.css`.
 - Loads Geist Sans and Geist Mono through `next/font/google` and exposes them as
-  `--font-geist-sans` and `--font-geist-mono`.
+  `--font-geist-sans` and `--font-geist-mono`; `body` uses the sans family.
 - Applies `h-full antialiased` to `<html>` and `min-h-full flex flex-col` to
   `<body>`.
-- Still carries the create-next-app metadata (`title: "Create Next App"`,
-  `description: "Generated by create next app"`).
-
-Because `body` sets `font-family: Arial` in `globals.css`, the two Geist fonts
-are downloaded but never used; nothing applies `font-sans` or `font-mono`.
+- Sets real metadata: a title template and the site description.
 
 ## 3. Data access layer
 
@@ -202,7 +213,7 @@ Pending the second migration (2): `user_profiles` (renamed from `profiles`) and
 | Tailwind CSS | 4.3.3, CSS-first, loaded via the `@tailwindcss/turbopack` loader |
 | ESLint | 9 flat config, `eslint-config-next` + `eslint-config-prettier` |
 | Prettier | 3.x with `prettier-plugin-tailwindcss` (Phase 1, T01.03) |
-| Tests | Vitest 5 configured (`pnpm test`); 109 tests — 61 unit, service, and validation tests under `tests/lib` and `tests/services`, 18 component tests under `tests/components` (jsdom), and 30 database tests under `tests/db` (PGlite) |
+| Tests | Vitest 5 configured (`pnpm test`); 126 tests — 74 unit, service, and validation tests under `tests/lib` and `tests/services`, 22 component tests under `tests/components` (jsdom), and 30 database tests under `tests/db` (PGlite) |
 | Package manager | pnpm 12.23.0 via `packageManager` |
 
 `next.config.ts` enables `cacheComponents`, `partialPrefetching`, and the
@@ -215,11 +226,15 @@ for `*.css`.
 2. `public/artworks/` is not committed, so a fresh clone has no artwork images.
 3. `@tailwindcss/cli` is an unused runtime dependency that also pulls a second
    copy of `tailwindcss` (4.3.5 alongside 4.3.3).
-4. Main navigation links to `/explore`, `/collection`, and `/learning`, which do
-   not exist yet — those routes arrive in Phases 6, 8, and 10.
-5. No Next.js proxy refreshes Supabase sessions yet; that arrives with
+4. Main navigation still links to `/collection` and `/learning`, which arrive in
+   Phases 8 and 10.
+5. A missing artwork renders the correct not-found screen but with HTTP 200,
+   because the route streams under `cacheComponents`. Restoring a 404 status
+   needs the route to resolve before streaming (for example by moving the
+   existence check into a non-streaming handler).
+6. No Next.js proxy refreshes Supabase sessions yet; that arrives with
    authentication in Phase 8.
-6. The theme has no dark palette; `globals.css` defines a single warm light
+7. The theme has no dark palette; `globals.css` defines a single warm light
    palette. A dark theme needs its own token values before it is re-enabled.
-7. `quiz_options.is_correct` is readable by guests (documented in
+8. `quiz_options.is_correct` is readable by guests (documented in
    `docs/security.md`); server-side grading would need a database function.

@@ -33,7 +33,8 @@ export async function listArtworks(
   let query = client
     .from("artworks")
     .select(CARD_COLUMNS)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: true });
 
   if (featuredOnly) {
     query = query.eq("is_featured", true);
@@ -70,15 +71,19 @@ export async function listArtworks(
 export async function getArtworkById(
   client: SupabaseClientInstance,
   id: string,
-): Promise<Result<ArtworkDetail>> {
+): Promise<Result<ArtworkDetail | null>> {
   const { data, error } = await client
     .from("artworks")
     .select(DETAIL_COLUMNS)
     .eq("id", id)
-    .single();
+    .maybeSingle();
 
   if (error) {
     return err(error.message);
+  }
+
+  if (!data) {
+    return ok(null);
   }
 
   const lesson = data.lessons?.find((row) => row.is_published) ?? null;

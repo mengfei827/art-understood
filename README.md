@@ -12,7 +12,9 @@ Lessons take about five minutes, guide the reader through specific visual detail
 
 This project is in early development. What exists today:
 
-- A Next.js App Router project with a placeholder home page.
+- A home page that presents one featured artwork each day.
+- An Explore page listing every artwork, and an artwork detail page with its
+  image, metadata, and a link into the lesson.
 - A Supabase connection and Row Level Security schema (`supabase/migrations/`).
 - A temporary diagnostic page at `/supabase-test` that reads from the database.
 
@@ -96,8 +98,10 @@ art-understood/
 ├── src/
 │   ├── app/                  # Routes and layouts (App Router)
 │   │   ├── layout.tsx        # Root layout: header, main, footer
-│   │   ├── page.tsx          # Home page
+│   │   ├── page.tsx          # Home: today's featured artwork
 │   │   ├── globals.css       # Tailwind entry point and theme tokens
+│   │   ├── explore/          # Artwork list
+│   │   ├── artworks/[id]/    # Artwork detail + not-found screen
 │   │   └── supabase-test/    # Temporary database connectivity check
 │   ├── components/
 │   │   ├── ui/               # shadcn/ui primitives (Button, Card, Badge)
@@ -162,6 +166,18 @@ if (!result.ok) {
 
 `src/types/domain.ts` defines the shapes services return — camelCased and flat,
 so components never see raw column names or PostgREST join nesting.
+
+## Daily featured artwork
+
+The home page shows one artwork per day. The rule is deliberately boring and
+needs no cron job: artworks are ordered by `created_at` then `id`, and the page
+picks `days-since-epoch % artwork-count`. The counter is computed in **UTC**, so
+every visitor sees the same artwork on the same calendar day regardless of the
+server's time zone, and every artwork comes up once per cycle.
+
+`pickDailyArtwork` and `dayIndex` in `src/services/daily-artwork.ts` are pure
+functions, covered by unit tests for determinism, rotation, wrapping, and the
+empty collection.
 
 ## Testing
 

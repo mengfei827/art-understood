@@ -110,6 +110,7 @@ describe("listArtworks", () => {
     expect(callsTo(calls, "from")).toEqual([["artworks"]]);
     expect(callsTo(calls, "order")).toEqual([
       ["created_at", { ascending: false }],
+      ["id", { ascending: true }],
     ]);
     expect(callsTo(calls, "eq")).toEqual([["is_featured", true]]);
     expect(callsTo(calls, "limit")).toEqual([[6]]);
@@ -122,8 +123,8 @@ describe("getArtworkById", () => {
 
     const result = await getArtworkById(client, "artwork-1");
 
-    if (!result.ok) {
-      throw new Error(result.error);
+    if (!result.ok || !result.data) {
+      throw new Error(result.ok ? "expected an artwork" : result.error);
     }
 
     expect(result.data).toMatchObject({
@@ -150,22 +151,29 @@ describe("getArtworkById", () => {
 
     const result = await getArtworkById(client, "artwork-1");
 
-    if (!result.ok) {
-      throw new Error(result.error);
+    if (!result.ok || !result.data) {
+      throw new Error(result.ok ? "expected an artwork" : result.error);
     }
 
     expect(result.data.lesson).toBeNull();
   });
 
-  it("reports a missing artwork as an error result", async () => {
-    const { client } = createFakeClient({
-      data: null,
-      error: {
-        message: "JSON object requested, multiple (or no) rows returned",
-      },
-    });
+  it("returns null when the artwork does not exist", async () => {
+    const { client, calls } = createFakeClient({ data: null, error: null });
 
     const result = await getArtworkById(client, "missing");
+
+    expect(result).toEqual({ ok: true, data: null });
+    expect(callsTo(calls, "maybeSingle")).toHaveLength(1);
+  });
+
+  it("still reports a real query failure", async () => {
+    const { client } = createFakeClient({
+      data: null,
+      error: { message: "permission denied for table artworks" },
+    });
+
+    const result = await getArtworkById(client, "artwork-1");
 
     expect(result.ok).toBe(false);
   });

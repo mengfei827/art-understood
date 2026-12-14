@@ -619,30 +619,30 @@ A task can be marked as Completed when:
 
 ## 6.1 Home Page
 
-- [ ] **T06.01 — Implement Home Route**
+- [Completed] **T06.01 — Implement Home Route**
   - Create `src/app/page.tsx`.
   - Acceptance Criteria:
     - The Home page is accessible at `/`.
 
-- [ ] **T06.02 — Implement Featured Artwork Query**
+- [Completed] **T06.02 — Implement Featured Artwork Query**
   - Retrieve the featured artwork from the database.
   - Acceptance Criteria:
     - The Home page does not rely on hardcoded artwork data.
 
-- [ ] **T06.03 — Implement Featured Artwork Display**
+- [Completed] **T06.03 — Implement Featured Artwork Display**
   - Display artwork image.
   - Display artwork title and artist.
   - Display relevant artwork introduction.
   - Acceptance Criteria:
     - The Home page displays the featured artwork correctly.
 
-- [ ] **T06.04 — Handle Featured Artwork Error States**
+- [Completed] **T06.04 — Handle Featured Artwork Error States**
   - Handle cases where no featured artwork is available.
   - Handle artwork image loading failures.
   - Acceptance Criteria:
     - The Home page remains usable in error scenarios.
 
-- [ ] **T06.05 — Implement Daily Featured Artwork Logic**
+- [Completed] **T06.05 — Implement Daily Featured Artwork Logic**
   - Define the daily featured artwork selection rule.
   - Implement the corresponding query or data retrieval logic.
   - Acceptance Criteria:
@@ -651,24 +651,24 @@ A task can be marked as Completed when:
 
 ## 6.2 Artwork Detail
 
-- [ ] **T06.06 — Implement Artwork Detail Route**
+- [Completed] **T06.06 — Implement Artwork Detail Route**
   - Create `/artworks/[id]`.
   - Acceptance Criteria:
     - An artwork detail page can be accessed using its ID.
 
-- [ ] **T06.07 — Retrieve Artwork Details**
+- [Completed] **T06.07 — Retrieve Artwork Details**
   - Query the Artwork record.
   - Query the associated Artist.
   - Acceptance Criteria:
     - The correct artwork and artist information are displayed.
 
-- [ ] **T06.08 — Display Artwork Image**
+- [Completed] **T06.08 — Display Artwork Image**
   - Display the artwork image.
   - Handle image loading failures.
   - Acceptance Criteria:
     - The artwork image displays correctly.
 
-- [ ] **T06.09 — Display Artwork Information**
+- [Completed] **T06.09 — Display Artwork Information**
   - Display title.
   - Display artist.
   - Display creation year.
@@ -677,40 +677,40 @@ A task can be marked as Completed when:
   - Acceptance Criteria:
     - All displayed information matches the database.
 
-- [ ] **T06.10 — Add Lesson Entry Point**
+- [Completed] **T06.10 — Add Lesson Entry Point**
   - Provide an entry point to the lesson associated with the artwork.
   - Acceptance Criteria:
     - Users can navigate from artwork details to the corresponding lesson.
 
-- [ ] **T06.11 — Handle Missing Artwork**
+- [Completed] **T06.11 — Handle Missing Artwork**
   - Handle invalid artwork IDs.
   - Acceptance Criteria:
     - A reasonable Not Found state is displayed.
 
 ## 6.3 Explore
 
-- [ ] **T06.12 — Implement Explore Route**
+- [Completed] **T06.12 — Implement Explore Route**
   - Create `/explore`.
   - Acceptance Criteria:
     - The Explore page is accessible.
 
-- [ ] **T06.13 — Retrieve Artwork List**
+- [Completed] **T06.13 — Retrieve Artwork List**
   - Retrieve artworks through Artwork Service.
   - Acceptance Criteria:
     - Artwork list data comes from the database.
 
-- [ ] **T06.14 — Implement Artwork List**
+- [Completed] **T06.14 — Implement Artwork List**
   - Use reusable Artwork Cards.
   - Display artwork images, titles, and artists.
   - Acceptance Criteria:
     - Users can browse the artwork collection.
 
-- [ ] **T06.15 — Implement Artwork Detail Navigation**
+- [Completed] **T06.15 — Implement Artwork Detail Navigation**
   - Allow users to open artwork details by selecting an artwork card.
   - Acceptance Criteria:
     - Navigation uses the correct artwork ID.
 
-- [ ] **T06.16 — Handle Artwork List States**
+- [Completed] **T06.16 — Handle Artwork List States**
   - Loading.
   - Empty.
   - Error.
