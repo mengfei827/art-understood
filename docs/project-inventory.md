@@ -17,15 +17,19 @@ Related documents: [technical-design.md](../technical-design.md),
 | `/` | `src/app/page.tsx` | Implemented (Phase 6) | Today's featured artwork, chosen by the daily rotation rule. |
 | `/explore` | `src/app/explore/page.tsx` | Implemented (Phase 6) | Grid of every artwork with loading, empty, and error states. |
 | `/artworks/[id]` | `src/app/artworks/[id]/page.tsx` | Implemented (Phase 6) | Image, metadata, provenance, artwork not-found screen, lesson entry point. |
+| `/lessons/[id]/intro` | `src/app/lessons/[id]/intro/page.tsx` | Implemented (Phase 7) | Artwork introduction and "why it is famous". |
+| `/lessons/[id]/observe` | `src/app/lessons/[id]/observe/page.tsx` | Implemented (Phase 7) | Three numbered visual observations. |
+| `/lessons/[id]/understand` | `src/app/lessons/[id]/understand/page.tsx` | Implemented (Phase 7) | Historical and artistic context from `lesson_sections`. |
+| `/lessons/[id]/quiz` | `src/app/lessons/[id]/quiz/page.tsx` | Implemented (Phase 7) | One question at a time with immediate feedback and explanations. |
+| `/lessons/[id]/complete` | `src/app/lessons/[id]/complete/page.tsx` | Implemented (Phase 7) | Quiz score, reflection prompt, next-step links. |
 | `/supabase-test` | `src/app/supabase-test/page.tsx` | Implemented (temporary) | Diagnostic page that reads five artwork rows. Remove before launch. |
 
-Routes defined in the technical design but **not yet created**:
-`/lessons/[id]/intro`, `/lessons/[id]/observe`, `/lessons/[id]/understand`,
-`/lessons/[id]/quiz`, `/lessons/[id]/complete`, `/collection`, `/learning`,
-`/login`, `/signup`.
+Routes defined in the technical design but **not yet created**: `/collection`,
+`/learning`, `/login`, `/signup`.
 
-Route-level files present: `src/app/artworks/[id]/not-found.tsx`. There is no
-`error.tsx`, `loading.tsx`, `sitemap.ts`, or `robots.ts` yet.
+Route-level files present: `src/app/artworks/[id]/not-found.tsx` and
+`src/app/lessons/[id]/not-found.tsx`. There is no `error.tsx`, `loading.tsx`,
+`sitemap.ts`, or `robots.ts` yet.
 
 ### `/` — Home
 
@@ -118,7 +122,7 @@ Notes:
 | `src/components/ui/` | shadcn/ui primitives: `Button`, `Card`, `Badge` |
 | `src/components/layout/` | `SiteHeader`, `SiteFooter`, `NavLink` |
 | `src/components/artwork/` | `ArtworkCard` |
-| `src/components/lesson/` | `LessonStepIndicator` |
+| `src/components/lesson/` | `LessonStepIndicator`, `LessonLayout`, `LessonNav`, `QuizPlayer` (client) |
 | `src/components/common/` | `LoadingState`, `EmptyState`, `ErrorState` |
 | `src/lib/utils/` | `cn()` and `toErrorMessage()` |
 | `src/lib/constants/` | Site metadata, main navigation, lesson steps, layout tokens |
@@ -213,7 +217,7 @@ Pending the second migration (2): `user_profiles` (renamed from `profiles`) and
 | Tailwind CSS | 4.3.3, CSS-first, loaded via the `@tailwindcss/turbopack` loader |
 | ESLint | 9 flat config, `eslint-config-next` + `eslint-config-prettier` |
 | Prettier | 3.x with `prettier-plugin-tailwindcss` (Phase 1, T01.03) |
-| Tests | Vitest 5 configured (`pnpm test`); 126 tests — 74 unit, service, and validation tests under `tests/lib` and `tests/services`, 22 component tests under `tests/components` (jsdom), and 30 database tests under `tests/db` (PGlite) |
+| Tests | Vitest 5 configured (`pnpm test`); 144 tests — 86 unit, service, and validation tests under `tests/lib` and `tests/services`, 28 component tests under `tests/components` (jsdom), and 30 database tests under `tests/db` (PGlite) |
 | Package manager | pnpm 12.23.0 via `packageManager` |
 
 `next.config.ts` enables `cacheComponents`, `partialPrefetching`, and the
@@ -228,13 +232,20 @@ for `*.css`.
    copy of `tailwindcss` (4.3.5 alongside 4.3.3).
 4. Main navigation still links to `/collection` and `/learning`, which arrive in
    Phases 8 and 10.
-5. A missing artwork renders the correct not-found screen but with HTTP 200,
-   because the route streams under `cacheComponents`. Restoring a 404 status
-   needs the route to resolve before streaming (for example by moving the
-   existence check into a non-streaming handler).
-6. No Next.js proxy refreshes Supabase sessions yet; that arrives with
+5. **Quiz attempts are not persisted.** The result travels to the completion
+   screen in the query string; `saveQuizAttempt` exists and is tested but needs a
+   signed-in user, which arrives in Phase 8 (**T07.18**).
+6. **Seed content repeats itself.** In every seeded lesson the `discover` section
+   duplicates `lessons.introduction` and the `understand` section duplicates
+   `lessons.significance`, so a learner reads the same paragraph on the intro and
+   understand screens. That is a content fix for the Phase 4 review (T04.13),
+   not a code defect.
+7. A missing artwork or lesson renders the correct not-found screen but with
+   HTTP 200, because the routes stream under `cacheComponents`. Restoring a 404
+   status needs the route to resolve before streaming.
+8. No Next.js proxy refreshes Supabase sessions yet; that arrives with
    authentication in Phase 8.
-7. The theme has no dark palette; `globals.css` defines a single warm light
+9. The theme has no dark palette; `globals.css` defines a single warm light
    palette. A dark theme needs its own token values before it is re-enabled.
-8. `quiz_options.is_correct` is readable by guests (documented in
-   `docs/security.md`); server-side grading would need a database function.
+10. `quiz_options.is_correct` is readable by guests (documented in
+    `docs/security.md`); server-side grading would need a database function.

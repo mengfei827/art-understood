@@ -729,104 +729,104 @@ Artwork Detail → Lesson Introduction → Observe → Understand → Quiz → C
 
 ## 7.1 Lesson Introduction
 
-- [ ] **T07.01 — Implement Lesson Introduction Route**
+- [Completed] **T07.01 — Implement Lesson Introduction Route**
   - Create `/lessons/[id]/intro`.
   - Acceptance Criteria:
     - The lesson introduction page is accessible.
 
-- [ ] **T07.02 — Retrieve Lesson Introduction Data**
+- [Completed] **T07.02 — Retrieve Lesson Introduction Data**
   - Query the lesson and its associated artwork.
   - Acceptance Criteria:
     - The lesson and artwork are correctly associated.
 
-- [ ] **T07.03 — Display Lesson Introduction**
+- [Completed] **T07.03 — Display Lesson Introduction**
   - Display Artwork Introduction.
   - Display Why the Artwork Is Famous.
   - Acceptance Criteria:
     - All introduction content is displayed correctly.
 
-- [ ] **T07.04 — Implement Start Learning Navigation**
+- [Completed] **T07.04 — Implement Start Learning Navigation**
   - Provide a way to enter the Observe page.
   - Acceptance Criteria:
     - Users can proceed to the next lesson step.
 
 ## 7.2 Observe
 
-- [ ] **T07.05 — Implement Observe Route**
+- [Completed] **T07.05 — Implement Observe Route**
   - Create `/lessons/[id]/observe`.
   - Acceptance Criteria:
     - The Observe page is accessible.
 
-- [ ] **T07.06 — Retrieve Observation Data**
+- [Completed] **T07.06 — Retrieve Observation Data**
   - Query the observations associated with the lesson.
   - Acceptance Criteria:
     - The three observations for the lesson can be retrieved.
 
-- [ ] **T07.07 — Display Visual Observations**
+- [Completed] **T07.07 — Display Visual Observations**
   - Display the three visual observation points.
   - Acceptance Criteria:
     - Observation content matches the database.
 
-- [ ] **T07.08 — Implement Lesson Navigation**
+- [Completed] **T07.08 — Implement Lesson Navigation**
   - Provide a way to enter the Understand page.
   - Acceptance Criteria:
     - Users can proceed to the next lesson step.
 
 ## 7.3 Understand
 
-- [ ] **T07.09 — Implement Understand Route**
+- [Completed] **T07.09 — Implement Understand Route**
   - Create `/lessons/[id]/understand`.
   - Acceptance Criteria:
     - The Understand page is accessible.
 
-- [ ] **T07.10 — Retrieve Historical and Artistic Context**
+- [Completed] **T07.10 — Retrieve Historical and Artistic Context**
   - Query the relevant lesson content.
   - Acceptance Criteria:
     - Context data can be retrieved successfully.
 
-- [ ] **T07.11 — Display Historical and Artistic Context**
+- [Completed] **T07.11 — Display Historical and Artistic Context**
   - Display historical background.
   - Display artistic context and relevant interpretations.
   - Acceptance Criteria:
     - Content is complete and readable.
 
-- [ ] **T07.12 — Implement Quiz Navigation**
+- [Completed] **T07.12 — Implement Quiz Navigation**
   - Provide a way to enter the Quiz page.
   - Acceptance Criteria:
     - Users can proceed to the quiz.
 
 ## 7.4 Quiz
 
-- [ ] **T07.13 — Implement Quiz Route**
+- [Completed] **T07.13 — Implement Quiz Route**
   - Create `/lessons/[id]/quiz`.
   - Acceptance Criteria:
     - The Quiz page is accessible.
 
-- [ ] **T07.14 — Retrieve Quiz Questions**
+- [Completed] **T07.14 — Retrieve Quiz Questions**
   - Query questions associated with the lesson.
   - Query the answer options for each question.
   - Acceptance Criteria:
     - Questions and answer options are correctly associated.
 
-- [ ] **T07.15 — Display Quiz Questions**
+- [Completed] **T07.15 — Display Quiz Questions**
   - Display questions.
   - Display answer options.
   - Acceptance Criteria:
     - Users can see all required quiz content.
 
-- [ ] **T07.16 — Implement Answer Selection**
+- [Completed] **T07.16 — Implement Answer Selection**
   - Allow users to select answers.
   - Maintain the current answer state.
   - Acceptance Criteria:
     - Users can select answers for the quiz questions.
 
-- [ ] **T07.17 — Implement Answer Validation**
+- [Completed] **T07.17 — Implement Answer Validation**
   - Compare selected answers with the correct answers.
   - Calculate the quiz result.
   - Acceptance Criteria:
     - Quiz results are calculated correctly.
 
-- [ ] **T07.18 — Save Quiz Results**
+- [In Progress] **T07.18 — Save Quiz Results**
   - Save quiz attempts for authenticated users.
   - Keep the required quiz result data for Guest users in the current session.
   - Acceptance Criteria:
@@ -835,19 +835,19 @@ Artwork Detail → Lesson Introduction → Observe → Understand → Quiz → C
 
 ## 7.5 Completion
 
-- [ ] **T07.19 — Implement Completion Route**
+- [Completed] **T07.19 — Implement Completion Route**
   - Create `/lessons/[id]/complete`.
   - Acceptance Criteria:
     - The Completion page is accessible.
 
-- [ ] **T07.20 — Display Lesson Completion**
+- [Completed] **T07.20 — Display Lesson Completion**
   - Display lesson completion status.
   - Display quiz results.
   - Display the Reflection Prompt.
   - Acceptance Criteria:
     - All required completion information is displayed.
 
-- [ ] **T07.21 — Complete the End-to-End Lesson Flow**
+- [Completed] **T07.21 — Complete the End-to-End Lesson Flow**
   - Start from Intro.
   - Complete Observe.
   - Complete Understand.

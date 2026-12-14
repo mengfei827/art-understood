@@ -15,6 +15,8 @@ This project is in early development. What exists today:
 - A home page that presents one featured artwork each day.
 - An Explore page listing every artwork, and an artwork detail page with its
   image, metadata, and a link into the lesson.
+- A complete lesson: introduction, visual observations, context, an interactive
+  quiz with explanations, and a completion screen with a reflection prompt.
 - A Supabase connection and Row Level Security schema (`supabase/migrations/`).
 - A temporary diagnostic page at `/supabase-test` that reads from the database.
 
@@ -102,6 +104,7 @@ art-understood/
 │   │   ├── globals.css       # Tailwind entry point and theme tokens
 │   │   ├── explore/          # Artwork list
 │   │   ├── artworks/[id]/    # Artwork detail + not-found screen
+│   │   ├── lessons/[id]/     # intro, observe, understand, quiz, complete
 │   │   └── supabase-test/    # Temporary database connectivity check
 │   ├── components/
 │   │   ├── ui/               # shadcn/ui primitives (Button, Card, Badge)
@@ -178,6 +181,30 @@ server's time zone, and every artwork comes up once per cycle.
 `pickDailyArtwork` and `dayIndex` in `src/services/daily-artwork.ts` are pure
 functions, covered by unit tests for determinism, rotation, wrapping, and the
 empty collection.
+
+## Lesson flow
+
+A lesson is five screens under `/lessons/{lessonId}/`, and each screen reads a
+different part of the lesson record:
+
+| Screen | Route | Content |
+| --- | --- | --- |
+| Introduction | `/intro` | `lessons.introduction` and `lessons.significance` |
+| Observe | `/observe` | the `observe` section plus the three `observations` |
+| Understand | `/understand` | every `lesson_sections` row of type `understand` |
+| Quiz | `/quiz` | `quiz_questions` with their `quiz_options` |
+| Completion | `/complete` | the `reflect` section and the quiz result |
+
+The step indicator maps the five database section types (`discover`, `observe`,
+`understand`, `interact`, `reflect`) onto those screens, with the quiz as
+`interact` and completion as `reflect`.
+
+The quiz shows one question at a time, gives immediate feedback with the
+question's explanation, and is graded by `gradeQuiz` in
+`src/services/quiz.ts` — the same function the unit tests exercise. Because
+authentication arrives in Phase 8, the result is handed to the completion screen
+in the query string (`?score=67&correct=2&total=3`); persisting attempts with
+`saveQuizAttempt` is wired once there is a signed-in user.
 
 ## Testing
 
