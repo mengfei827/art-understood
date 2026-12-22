@@ -106,6 +106,17 @@ async function connectToOpenAI(artwork_title: string, artist_name: string) {
      - Encourage viewers to observe details, consider artistic intentions, and develop their own interpretations.
      - Questions should be open-ended rather than simple factual questions.
 
+  7. **Knowledge Quiz**
+     - Create exactly one multiple-choice question based on the artwork and its artistic interpretation.
+     - The question should test the viewer's understanding of an important artistic element, technique, symbolism, or historical context.
+     - Provide exactly four answer options (A, B, C, D).
+     - Only one option should be correct.
+     - Make the incorrect options plausible and relevant to the artwork, avoiding obviously wrong or unrelated answers.
+     - Provide the correct answer and a clear explanation of why it is correct.
+     - Briefly explain why the incorrect options are not the best answers, helping users learn from their mistakes.
+     - The question should be suitable for beginners and encourage viewers to think critically about the artwork.
+     - Avoid questions that can be answered simply by guessing or recognizing an obvious keyword.
+
   # Output Requirements
 
   Return the result in valid JSON format only.
@@ -146,7 +157,30 @@ async function connectToOpenAI(artwork_title: string, artist_name: string) {
       "Reflection question 1",
       "Reflection question 2",
       "Reflection question 3"
-    ]
+    ],   
+    "quiz": {
+      "question": "question",
+      "options": [
+        {
+          "id": "A",
+          "text": "Option A"
+        },
+        {
+          "id": "B",
+          "text": "Option B"
+        },
+        {
+          "id": "C",
+          "text": "Option C"
+        },
+        {
+          "id": "D",
+          "text": "Option D"
+        }
+      ],
+      "correct_answer": "A",
+      "explanation": "Correct answer explanation, and reasons why other options are incorrect."
+    }
   }
 
   # Artwork Information
@@ -159,10 +193,12 @@ async function connectToOpenAI(artwork_title: string, artist_name: string) {
   try {
     const response = await openai.chat.completions.create({
       model: model,
+      response_format: {"type": "json_object"},
       messages: [
         { role: "user", content: user_prompt }
       ]
     });
+    console.log(response.choices[0].message.content);
     return response.choices[0].message.content;
   } catch (error) {
     console.error("Error testing OpenAI:", error);
