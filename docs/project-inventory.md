@@ -100,6 +100,9 @@ Supabase clients live in `src/lib/supabase/`; every query a page needs lives in
 | `src/services/favorites.ts` | `listFavoriteArtworks`, `addFavorite`, `removeFavorite`, `isFavorited` | Working (Phase 5, T05.10) |
 | `src/services/progress.ts` | `getProgressForUser`, `getLessonProgress`, `saveProgress`, `markLessonComplete` | Working (Phase 5, T05.11) |
 | `src/services/quiz.ts` | `getQuizForLesson`, `gradeQuiz`, `saveQuizAttempt`, `listQuizAttempts` | Working (Phase 5, T05.12) |
+| `src/lib/supabase/admin.ts` | Service-role client for content writes; returns null when `SUPABASE_SERVICE_ROLE_KEY` is missing | Working |
+| `src/lib/ai/generate-artwork-content.ts` | Calls the configured OpenAI-compatible API and validates the lesson JSON with Zod | Working |
+| `src/services/artwork-content.ts` | `ensureArtworkContent` / `persistArtworkContent`: generate once when an artwork has no lesson, write artwork fields, artist, movement, lesson, sections, observations, and quiz | Working |
 
 Notes:
 

@@ -43,25 +43,32 @@ export function LessonLayout({ lesson, step, children }: LessonLayoutProps) {
         <span aria-current="page">{lesson.title}</span>
       </nav>
 
-      <header className="mb-6 flex items-center gap-4">
-        {lesson.artwork?.imageUrl ? (
-          <div className="relative size-16 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
-            <ArtworkImage
-              src={lesson.artwork.imageUrl}
-              alt={lesson.artwork.title}
-              sizes="64px"
-            />
-          </div>
+      <header className="mb-6">
+        {lesson.artwork ? (
+          <figure className="mb-6 overflow-hidden rounded-lg border border-border bg-muted">
+            <div className="relative aspect-[16/9] w-full">
+              <ArtworkImage
+                src={lesson.artwork.imageUrl}
+                alt={lesson.artwork.title}
+                sizes="(min-width: 768px) 768px, 100vw"
+                priority
+              />
+            </div>
+            <figcaption className="px-4 py-2 text-xs text-muted-foreground">
+              {lesson.artwork.title}
+              {lesson.artwork.artistName
+                ? ` · ${lesson.artwork.artistName}`
+                : ""}
+            </figcaption>
+          </figure>
         ) : null}
 
-        <div>
-          <p className="text-xs font-medium tracking-wider text-primary uppercase">
-            Lesson · {lesson.estimatedMinutes} min
-          </p>
-          <h1 className="mt-1 font-serif text-2xl leading-tight font-semibold sm:text-3xl">
-            {lesson.title}
-          </h1>
-        </div>
+        <p className="text-xs font-medium tracking-wider text-primary uppercase">
+          Lesson · {lesson.estimatedMinutes} min
+        </p>
+        <h1 className="mt-1 font-serif text-2xl leading-tight font-semibold sm:text-3xl">
+          {lesson.title}
+        </h1>
       </header>
 
       <LessonStepIndicator current={step} className="mb-8" />

@@ -14,30 +14,35 @@ keep the Supabase credentials safe as the application grows.
 | --- | --- | --- |
 | Project URL (`NEXT_PUBLIC_SUPABASE_URL`) | `.env.local`, Vercel environment | Yes — public by design |
 | Publishable key (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) | `.env.local`, Vercel environment | Yes — it only identifies the project to PostgREST |
-| Service role key | **Not present anywhere in this repository** | No — bypasses every RLS policy |
+| Service role key (`SUPABASE_SERVICE_ROLE_KEY`) | **server only** — `.env.local`, Vercel environment | No — bypasses every RLS policy |
+| OpenAI-compatible API key (`OPENAI_API_KEY`) | **server only** | No |
 | Database password | Not stored in the repository | No |
 
 The configured publishable key is a new-style `sb_publishable_…` key, not a
 legacy JWT, so it carries no role claims that could be mistaken for elevated
 access.
 
-The service role key is only needed for administrative scripts, and only ever
-on the server. If one is added later it must be named **without** the
-`NEXT_PUBLIC_` prefix, because Next.js inlines every `NEXT_PUBLIC_*` variable
-into the browser bundle.
+The service role key is used by `src/lib/supabase/admin.ts` to write
+AI-generated lesson content. It is only ever imported by server code. All
+non-public secrets must be named **without** the `NEXT_PUBLIC_` prefix, because
+Next.js inlines every `NEXT_PUBLIC_*` variable into the browser bundle.
 
 ## 2. Checks performed
 
 | Check | Command | Result |
 | --- | --- | --- |
-| No service-role reference in application code | search `src/` for `service_role`, `SERVICE_ROLE`, `SECRET_KEY` | ✅ no matches |
-| Only public variables reach the browser | search `src/` for `process.env.*` | ✅ only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` |
-| No secret leaked into the client bundle | search `.next/static/**/*.js` for `service_role` | ✅ no matches |
+| No secret in application code | search `src/` for literal keys | ✅ none; keys are read from `process.env` |
+| Only public variables reach the browser | imports of server-only modules (`lib/supabase/admin`, `lib/ai/*`) are absent from Client Components | ✅ client bundle contains no server-only env references |
+| No secret leaked into the client bundle | search `.next/static/**/*.js` for `service_role`, `SERVICE_ROLE_KEY`, `OPENAI_API_KEY` | ✅ no matches |
 | `.env.local` never committed | `git log --all -- .env.local` | ✅ never committed |
 | Only the example file is tracked | `git ls-files` filtered to `.env` | ✅ `.env.example` only |
 | `.env.local` cannot be committed by accident | `.gitignore` | ✅ `.env*` with an explicit `!.env.example` |
 | User tables are protected | `tests/db/rls.test.ts` | ✅ guests cannot read them; users see and write only their own rows |
 | Shared content is read-only for clients | `tests/db/rls.test.ts` | ✅ signed-in users cannot insert artworks |
+
+The admin client (`src/lib/supabase/admin.ts`) returns null when
+`SUPABASE_SERVICE_ROLE_KEY` is absent, so a missing key degrades to "no
+generation" instead of failing the page.
 
 ## 3. Row Level Security is the real boundary
 

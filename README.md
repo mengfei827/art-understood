@@ -65,16 +65,22 @@ Open <http://localhost:3000>.
 
 ### Environment variables
 
-`.env.local` is ignored by Git and must never be committed. Fill in both values
-from **Supabase Dashboard → Project Settings → API**:
+`.env.local` is ignored by Git and must never be committed.
 
-| Variable | Description |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | The project URL, e.g. `https://<project-ref>.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The publishable (anon) key |
+| Variable | Where it runs | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | browser + server | The project URL, e.g. `https://<project-ref>.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | browser + server | The publishable (anon) key |
+| `SUPABASE_SERVICE_ROLE_KEY` | **server only** | Allows the server to write AI-generated content; bypasses RLS |
+| `OPENAI_API_KEY` | **server only** | Key for the OpenAI-compatible API used to generate lessons |
+| `OPENAI_MODEL` | server only | Model name; defaults to `deepseek-chat` |
+| `OPENAI_BASE_URL` | server only | API base URL; defaults to `https://api.deepseek.com/v1` |
 
-Only public keys belong in this file. The Supabase **service role key** must never
-appear in client-side code or in any committed file.
+The two public values come from **Supabase Dashboard → Project Settings → API**.
+The service role key is on the same page under the secret keys; it can read and
+write every row, so it must never appear in client-side code, in a
+`NEXT_PUBLIC_*` variable, or in a committed file. Without it, the app still
+reads content but cannot generate new lessons.
 
 ## Available scripts
 
@@ -205,6 +211,34 @@ question's explanation, and is graded by `gradeQuiz` in
 authentication arrives in Phase 8, the result is handed to the completion screen
 in the query string (`?score=67&correct=2&total=3`); persisting attempts with
 `saveQuizAttempt` is wired once there is a signed-in user.
+
+## AI-generated lesson content
+
+When an artwork has no lesson yet, opening its detail page generates the lesson
+once and stores it; every later visit reads the stored rows and does not call the
+model again.
+
+- **Trigger:** `/artworks/[id]` calls `ensureArtworkContent` when the artwork has
+  no `lessons` row.
+- **Generation:** `src/lib/ai/generate-artwork-content.ts` sends the title and
+  artist to the configured OpenAI-compatible API and validates the JSON response
+  with the Zod schema in `src/lib/ai/artwork-schema.ts`.
+- **Persistence:** `src/services/artwork-content.ts` writes the result to
+  `artwork` fields, `artists`, `art_movements`, `lessons`, `lesson_sections`,
+  `observations`, `quiz_questions`, and `quiz_options`. Existing artists and
+  movements are reused, not overwritten. If a later write fails, the newly
+  created lesson is deleted so the artwork stays retryable.
+- **Skip rule:** a lesson row for the artwork is the signal that content exists;
+  no AI request is made.
+- **Failure:** a model or database error is logged and the artwork page still
+  renders from the data it already has.
+
+The prompt asks for Simplified Chinese lesson text, so generated content renders
+in Chinese alongside the English interface labels.
+
+This needs `SUPABASE_SERVICE_ROLE_KEY` because Row Level Security only grants
+content-table reads to `anon` and `authenticated`. The admin client lives in
+`src/lib/supabase/admin.ts` and is only ever imported by server code.
 
 ## Testing
 
