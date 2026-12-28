@@ -20,6 +20,13 @@ const imageHosts = [
   "www.nasjonalmuseet.no",
   "www.nationalgallery.org.uk",
   "www.uffizi.it",
+  "iiif.micr.io",
+  "day.mirrorcn.com",
+  "cdn.britannica.com",
+  "www.arthistoryproject.com",
+  "www.dailyartmagazine.com",
+  "smarthistory.org",
+  "cdn.britannica.com"
 ];
 
 const nextConfig: NextConfig = {

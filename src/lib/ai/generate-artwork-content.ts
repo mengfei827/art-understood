@@ -100,7 +100,6 @@ export function buildPrompt(
      - Provide artist information including name, nationality, biography, and lifespan. 
      - Provide its creation year, medium, dimensions, movement and current location.
      - provide movement details including movement name, description, start year and end year.
-     - Provide a image URL of the artwork if available.
      - Use reliable and established art historical information.
      - If information is uncertain or unavailable, use null rather than inventing details.
      - If multiple artworks share the same title, identify the most likely artwork based on the artist and available context.
@@ -168,7 +167,6 @@ export function buildPrompt(
     "artist_death_year": "Artist death year",
     "year": "Creation year or period",
     "medium": "Materials and techniques used",
-    "image_url": "URL of the artwork image",
     "dimensions": "Height × Width (unit)",
     "movement": "Artistic movement or style",
     "movement_description": "A brief description of the artistic movement or style.",
