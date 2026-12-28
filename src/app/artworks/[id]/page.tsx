@@ -6,7 +6,9 @@ import { ArtworkImage } from "@/components/artwork/artwork-image";
 import { ErrorState } from "@/components/common/error-state";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { ensureArtworkContent } from "@/services/artwork-content";
 import { getArtworkById } from "@/services/artworks";
 
 type ArtworkPageProps = {
@@ -60,7 +62,33 @@ export default async function ArtworkDetailPage({ params }: ArtworkPageProps) {
     notFound();
   }
 
-  const artwork = result.data;
+  let artwork = result.data;
+
+  // First visit without lesson content: generate it once and store it. Later
+  // visits find the lesson in the database and never call the AI again.
+  if (!artwork.lesson) {
+    const admin = createAdminClient();
+
+    if (admin) {
+      const outcome = await ensureArtworkContent({
+        artworkId: artwork.id,
+        readClient: supabase,
+        adminClient: admin,
+      });
+      console.log("outcome: ", outcome);
+
+      if (outcome.status === "generated") {
+        const refreshed = await getArtworkById(supabase, artwork.id);
+        console.log("Refreshed artwork after content generation:", refreshed);
+        if (refreshed.ok && refreshed.data) {
+          artwork = refreshed.data;
+        }
+        console.log("Artwork content generated and stored:", artwork);
+      } else if (outcome.status === "failed") {
+        console.error("Could not generate artwork content:", outcome.error);
+      }
+    }
+  }
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-8">

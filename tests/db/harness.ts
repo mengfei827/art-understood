@@ -9,7 +9,7 @@ const migrationsDir = join(supabaseDir, "migrations");
 /**
  * Minimal stand-in for the parts of a Supabase project the migrations depend
  * on: the `auth` schema, the `auth.users` table the foreign keys point at, the
- * `auth.uid()` helper used by the RLS policies, and the two API roles.
+ * `auth.uid()` helper used by the RLS policies, and the three API roles.
  *
  * Supabase reads the signed-in user from the `request.jwt.claims` setting.
  * This stub reads the simpler `request.jwt.claim.sub` setting, which the tests
@@ -33,9 +33,11 @@ const SUPABASE_STUB = `
 
   create role anon;
   create role authenticated;
+  -- Supabase's service role bypasses RLS but still needs table privileges.
+  create role service_role bypassrls;
 
-  grant usage on schema auth to anon, authenticated;
-  grant execute on function auth.uid() to anon, authenticated;
+  grant usage on schema auth to anon, authenticated, service_role;
+  grant execute on function auth.uid() to anon, authenticated, service_role;
 `;
 
 /** Migration filenames in the order they must be applied. */
@@ -79,7 +81,7 @@ export async function createDatabase(
 /** Switch to a Postgres role, optionally impersonating a given auth user. */
 export async function actAs(
   db: PGlite,
-  role: "anon" | "authenticated",
+  role: "anon" | "authenticated" | "service_role",
   userId?: string,
 ): Promise<void> {
   await db.exec(`set role ${role};`);

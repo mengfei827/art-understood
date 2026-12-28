@@ -85,8 +85,9 @@ export async function getArtworkById(
   if (!data) {
     return ok(null);
   }
-
+  console.log("Fetched artwork data:", data);
   const lesson = data.lessons?.find((row) => row.is_published) ?? null;
+  console.log("Associated lesson data:", lesson);
 
   return ok({
     id: data.id,
