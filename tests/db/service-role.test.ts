@@ -15,6 +15,13 @@ const CONTENT_TABLES = [
   "quiz_options",
 ];
 
+const USER_TABLES = [
+  "user_profiles",
+  "favorites",
+  "user_progress",
+  "quiz_attempts",
+];
+
 let db!: PGlite;
 
 beforeAll(async () => {
@@ -32,6 +39,31 @@ afterAll(async () => {
 describe("service role content access", () => {
   it("grants every content table the privileges the admin client needs", async () => {
     for (const table of CONTENT_TABLES) {
+      const result = await db.query<{
+        select: boolean;
+        insert: boolean;
+        update: boolean;
+        delete: boolean;
+      }>(
+        `select
+           has_table_privilege('service_role', $1, 'SELECT') as select,
+           has_table_privilege('service_role', $1, 'INSERT') as insert,
+           has_table_privilege('service_role', $1, 'UPDATE') as update,
+           has_table_privilege('service_role', $1, 'DELETE') as delete`,
+        [`public.${table}`],
+      );
+
+      expect(result.rows[0], `privileges on ${table}`).toEqual({
+        select: true,
+        insert: true,
+        update: true,
+        delete: true,
+      });
+    }
+  });
+
+  it("grants the service role privileges on the user tables too", async () => {
+    for (const table of USER_TABLES) {
       const result = await db.query<{
         select: boolean;
         insert: boolean;

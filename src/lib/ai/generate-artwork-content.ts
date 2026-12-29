@@ -46,7 +46,7 @@ export async function generateArtworkContent({
       .replace(/\s*```\s*$/, "")
       .trim();
 
-      console.log("withoutFences:", withoutFences);
+    console.log("withoutFences:", withoutFences);
     let json: unknown;
 
     try {

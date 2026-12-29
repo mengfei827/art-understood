@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
+import { AuthMenu } from "@/components/layout/auth-menu";
 import { NavLink } from "@/components/layout/nav-link";
 import { MAIN_NAV, SITE } from "@/lib/constants/site";
 
@@ -20,14 +22,30 @@ export function SiteHeader() {
           {SITE.name}
         </Link>
 
-        <nav
-          aria-label="Main navigation"
-          className="-mx-1 flex items-center gap-1 overflow-x-auto"
-        >
-          {MAIN_NAV.map((item) => (
-            <NavLink key={item.href} href={item.href} label={item.label} />
-          ))}
-        </nav>
+        <div className="flex items-center justify-between gap-3 sm:justify-end sm:gap-6">
+          <nav
+            aria-label="Main navigation"
+            className="-mx-1 flex items-center gap-1 overflow-x-auto"
+          >
+            {MAIN_NAV.map((item) => (
+              <NavLink key={item.href} href={item.href} label={item.label} />
+            ))}
+          </nav>
+
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="flex shrink-0 items-center gap-2"
+              >
+                <span className="h-9 w-14 rounded-full bg-muted" />
+                <span className="h-9 w-16 rounded-full bg-muted" />
+              </div>
+            }
+          >
+            <AuthMenu />
+          </Suspense>
+        </div>
       </div>
     </header>
   );

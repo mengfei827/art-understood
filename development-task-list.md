@@ -864,67 +864,67 @@ Artwork Detail → Lesson Introduction → Observe → Understand → Quiz → C
 
 ## 8.1 Authentication Setup
 
-- [ ] **T08.01 — Configure Supabase Auth**
+- [Completed] **T08.01 — Configure Supabase Auth**
   - Review Supabase Auth settings.
   - Confirm the authentication method to use.
   - Acceptance Criteria:
     - Supabase Auth is configured and working.
   - Note: The technical document does not specify the exact login method. Confirm it before implementation.
 
-- [ ] **T08.02 — Implement Session Management**
+- [Completed] **T08.02 — Implement Session Management**
   - Retrieve the user session.
   - Handle authentication state.
   - Acceptance Criteria:
     - The application can identify the current user's authentication state.
 
-- [ ] **T08.03 — Implement Authentication State Synchronization**
+- [Completed] **T08.03 — Implement Authentication State Synchronization**
   - Handle state changes after login and logout.
   - Acceptance Criteria:
     - User authentication state is updated correctly throughout the application.
 
 ## 8.2 Sign Up
 
-- [ ] **T08.04 — Implement Sign Up Route**
+- [Completed] **T08.04 — Implement Sign Up Route**
   - Create `/signup`.
   - Acceptance Criteria:
     - The registration page is accessible.
 
-- [ ] **T08.05 — Implement Registration Form**
+- [Completed] **T08.05 — Implement Registration Form**
   - Create registration form fields.
   - Validate inputs using Zod.
   - Acceptance Criteria:
     - Invalid inputs are rejected.
 
-- [ ] **T08.06 — Integrate Supabase Sign Up**
+- [Completed] **T08.06 — Integrate Supabase Sign Up**
   - Submit registration information.
   - Handle successful and failed registration results.
   - Acceptance Criteria:
     - Users can create accounts successfully.
 
-- [ ] **T08.07 — Create User Profile**
+- [Completed] **T08.07 — Create User Profile**
   - Create an associated profile after registration.
   - Acceptance Criteria:
     - Users can retrieve their own profiles.
 
 ## 8.3 Login
 
-- [ ] **T08.08 — Implement Login Route**
+- [Completed] **T08.08 — Implement Login Route**
   - Create `/login`.
   - Acceptance Criteria:
     - The login page is accessible.
 
-- [ ] **T08.09 — Implement Login Form**
+- [Completed] **T08.09 — Implement Login Form**
   - Implement form inputs and validation.
   - Acceptance Criteria:
     - Invalid inputs are identified.
 
-- [ ] **T08.10 — Integrate Supabase Sign In**
+- [Completed] **T08.10 — Integrate Supabase Sign In**
   - Implement the login logic.
   - Handle authentication errors.
   - Acceptance Criteria:
     - Users with valid accounts can log in successfully.
 
-- [ ] **T08.11 — Implement Logout**
+- [Completed] **T08.11 — Implement Logout**
   - Implement the logout function.
   - Clear the authentication session.
   - Acceptance Criteria:
@@ -932,12 +932,12 @@ Artwork Detail → Lesson Introduction → Observe → Understand → Quiz → C
 
 ## 8.4 Account Management
 
-- [ ] **T08.12 — Implement Authentication-Aware Navigation**
+- [Completed] **T08.12 — Implement Authentication-Aware Navigation**
   - Display navigation options based on authentication state.
   - Acceptance Criteria:
     - Navigation behaves correctly for authenticated and unauthenticated users.
 
-- [ ] **T08.13 — Handle Protected User Features**
+- [Completed] **T08.13 — Handle Protected User Features**
   - Provide a login entry point when unauthenticated users access account-required features.
   - Acceptance Criteria:
     - Users are clearly informed when authentication is required.

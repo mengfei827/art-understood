@@ -26,7 +26,7 @@ const imageHosts = [
   "www.arthistoryproject.com",
   "www.dailyartmagazine.com",
   "smarthistory.org",
-  "cdn.britannica.com"
+  "cdn.britannica.com",
 ];
 
 const nextConfig: NextConfig = {

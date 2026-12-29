@@ -17,6 +17,8 @@ This project is in early development. What exists today:
   image, metadata, and a link into the lesson.
 - A complete lesson: introduction, visual observations, context, an interactive
   quiz with explanations, and a completion screen with a reflection prompt.
+- Email/password accounts: sign up with email confirmation, log in, log out, and
+  an account menu in the header.
 - A Supabase connection and Row Level Security schema (`supabase/migrations/`).
 - A temporary diagnostic page at `/supabase-test` that reads from the database.
 
@@ -111,20 +113,26 @@ art-understood/
 │   │   ├── explore/          # Artwork list
 │   │   ├── artworks/[id]/    # Artwork detail + not-found screen
 │   │   ├── lessons/[id]/     # intro, observe, understand, quiz, complete
+│   │   ├── (auth)/           # /login and /signup pages
+│   │   ├── auth/callback/    # Email confirmation return point
 │   │   └── supabase-test/    # Temporary database connectivity check
 │   ├── components/
-│   │   ├── ui/               # shadcn/ui primitives (Button, Card, Badge)
-│   │   ├── layout/           # Header, footer, and navigation
-│   │   ├── artwork/          # Artwork card
-│   │   ├── lesson/           # Lesson step indicator
+│   │   ├── ui/               # shadcn/ui primitives (Button, Card, Badge, Input, Label)
+│   │   ├── auth/             # Login and sign-up forms
+│   │   ├── layout/           # Header, footer, navigation, account menu
+│   │   ├── artwork/          # Artwork card and image
+│   │   ├── lesson/           # Lesson layout, nav, quiz player, step indicator
 │   │   └── common/           # Loading, empty, and error states
 │   ├── lib/
-│   │   ├── supabase/         # Supabase clients and environment access
+│   │   ├── ai/               # AI lesson generation and its schema
+│   │   ├── auth/             # Session helpers, server actions, redirect rules
+│   │   ├── supabase/         # Supabase clients, env, proxy session refresh
 │   │   ├── utils/            # cn() and error helpers
 │   │   ├── constants/        # Site metadata and navigation
 │   │   └── validation/       # Zod schemas
 │   ├── services/             # Database reads and writes
-│   └── types/                # Generated database types and domain models
+│   ├── types/                # Generated database types and domain models
+│   └── proxy.ts              # Refreshes the session and guards routes
 ├── supabase/
 │   ├── migrations/           # SQL schema and RLS policies
 │   ├── seed.sql              # Development seed data (run by `supabase db reset`)
@@ -175,6 +183,36 @@ if (!result.ok) {
 
 `src/types/domain.ts` defines the shapes services return — camelCased and flat,
 so components never see raw column names or PostgREST join nesting.
+
+## Authentication
+
+Accounts use **Supabase Auth with email and password** — the only provider
+enabled in the project. This is the login method chosen for the MVP; the
+technical design leaves it open.
+
+- `/signup` creates an account with a display name, email, and password. The
+  display name goes into the user metadata, and the existing `handle_new_user`
+  trigger copies it into `user_profiles`.
+- Email confirmation is required by the project, so a successful sign-up shows
+  "check your inbox". The confirmation link returns through `/auth/callback`,
+  which exchanges the code for a session.
+- `/login` signs in and returns to the `next` path when one was supplied.
+- The header account menu shows **Log in / Sign up** for guests, or the display
+  name and **Log out** for signed-in users.
+- `src/proxy.ts` runs `updateSession` on every request: it refreshes the
+  Supabase cookies, sends guests from `/collection` and `/learning` to
+  `/login?next=…`, and sends signed-in users away from the login and sign-up
+  pages.
+- Server code uses `getCurrentUser()` / `requireUser(nextPath)` from
+  `src/lib/auth/session.ts`. Redirect targets are sanitised in
+  `src/lib/auth/redirect.ts` so `next` can only be a same-origin path.
+- Forms validate with the Zod schemas in `src/lib/validation/auth.ts` and show
+  the returned field or form errors.
+
+Session cookies are managed by `@supabase/ssr`: Server Components read them,
+Server Actions write them, and the proxy keeps them fresh. The `/collection`
+and `/learning` pages themselves arrive in Phases 9 and 10; the guard and login
+redirect are already in place for them.
 
 ## Daily featured artwork
 

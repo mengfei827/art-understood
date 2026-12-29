@@ -13,6 +13,12 @@ vi.mock("next/navigation", () => ({
   usePathname: () => routing.pathname,
 }));
 
+// The session-reading menu is covered by auth-menu-view.test.tsx; keep the
+// header tests synchronous.
+vi.mock("@/components/layout/auth-menu", () => ({
+  AuthMenu: () => null,
+}));
+
 beforeEach(() => {
   routing.pathname = "/";
 });
