@@ -5,14 +5,18 @@ import { setFavoriteAction } from "@/lib/favorites/actions";
 
 const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
-  createClient: vi.fn(async () => ({ client: true })),
+  createAdminClient: vi.fn(
+    async (): Promise<{ client: boolean } | null> => ({ client: true }),
+  ),
   addFavorite: vi.fn(),
   removeFavorite: vi.fn(),
   revalidatePath: vi.fn(),
 }));
 
 vi.mock("@/lib/auth/session", () => ({ getCurrentUser: mocks.getCurrentUser }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: mocks.createClient }));
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: mocks.createAdminClient,
+}));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("@/services/favorites", () => ({
   addFavorite: mocks.addFavorite,
@@ -31,6 +35,8 @@ function form(favorite: string, id = artworkId): FormData {
 
 beforeEach(() => {
   mocks.getCurrentUser.mockReset();
+  mocks.createAdminClient.mockReset();
+  mocks.createAdminClient.mockResolvedValue({ client: true });
   mocks.addFavorite.mockReset();
   mocks.removeFavorite.mockReset();
   mocks.revalidatePath.mockReset();
@@ -66,6 +72,7 @@ describe("setFavoriteAction", () => {
     const result = await setFavoriteAction(initial, form("true"));
 
     expect(result).toEqual({ status: "success", favorite: true });
+    expect(mocks.createAdminClient).toHaveBeenCalledOnce();
     expect(mocks.addFavorite).toHaveBeenCalledWith(
       { client: true },
       { userId: "user-1", artworkId },
@@ -73,6 +80,20 @@ describe("setFavoriteAction", () => {
     expect(mocks.removeFavorite).not.toHaveBeenCalled();
     expect(mocks.revalidatePath).toHaveBeenCalledWith(`/artworks/${artworkId}`);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/collection");
+  });
+
+  it("returns an error when the admin client is unavailable", async () => {
+    mocks.getCurrentUser.mockResolvedValue({ id: "user-1" });
+    mocks.createAdminClient.mockResolvedValue(null);
+
+    const result = await setFavoriteAction(initial, form("true"));
+
+    expect(result).toEqual({
+      status: "error",
+      message: "Saving artworks is temporarily unavailable.",
+    });
+    expect(mocks.addFavorite).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
   it("removes an artwork for the signed-in user", async () => {

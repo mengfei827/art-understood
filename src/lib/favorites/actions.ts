@@ -39,6 +39,11 @@ export async function setFavoriteAction(
   }
 
   const supabase = await createAdminClient();
+
+  if (!supabase) {
+    return { status: "error", message: "Saving artworks is temporarily unavailable." };
+  }
+
   const favorite = parsed.data.favorite === "true";
 
   const result = favorite
