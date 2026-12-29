@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 
 import { EmptyState } from "@/components/common/empty-state";
-import { LessonError, LessonLayout } from "@/components/lesson/lesson-layout";
+import { LessonError } from "@/components/lesson/lesson-layout";
+import { LessonScreen } from "@/components/lesson/lesson-screen";
 import { LessonNav } from "@/components/lesson/lesson-nav";
 import { sectionsOfType } from "@/lib/lesson";
 
@@ -29,7 +30,7 @@ export default async function LessonObservePage({ params }: LessonPageProps) {
   const [preface] = sectionsOfType(lesson, "observe");
 
   return (
-    <LessonLayout lesson={lesson} step="observe">
+    <LessonScreen lesson={lesson} step="observe">
       <section>
         <h2 className="font-serif text-xl font-semibold">Look closer</h2>
         <p className="mt-2 leading-7 text-muted-foreground">
@@ -69,6 +70,6 @@ export default async function LessonObservePage({ params }: LessonPageProps) {
         }}
         back={{ href: `/lessons/${lesson.id}/intro`, label: "Back to intro" }}
       />
-    </LessonLayout>
+    </LessonScreen>
   );
 }

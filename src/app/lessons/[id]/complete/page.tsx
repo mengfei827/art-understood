@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { LessonError, LessonLayout } from "@/components/lesson/lesson-layout";
+import { LessonError } from "@/components/lesson/lesson-layout";
+import { LessonScreen } from "@/components/lesson/lesson-screen";
 import { buttonVariants } from "@/components/ui/button";
 import {
   lessonScoreMessage,
@@ -43,7 +44,7 @@ export default async function LessonCompletePage({
   const [reflection] = sectionsOfType(lesson, "reflect");
 
   return (
-    <LessonLayout lesson={lesson} step="reflect">
+    <LessonScreen lesson={lesson} step="reflect">
       <section className="text-center">
         <p className="text-sm font-medium tracking-[0.25em] text-primary uppercase">
           Lesson complete
@@ -102,6 +103,6 @@ export default async function LessonCompletePage({
           </Link>
         ) : null}
       </div>
-    </LessonLayout>
+    </LessonScreen>
   );
 }

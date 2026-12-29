@@ -76,7 +76,7 @@ session and applies route guards. There is no `error.tsx`, `loading.tsx`,
 | Item | Status |
 | --- | --- |
 | Root layout (`src/app/layout.tsx`) | Implemented: skip link, header, main, footer |
-| Reusable components | `src/components/` — 11 components across `ui`, `layout`, `artwork`, `lesson`, `common` |
+| Reusable components | `src/components/` — organized under `ui`, `auth`, `guest`, `home`, `layout`, `artwork`, `lesson`, `common` |
 | Header / navigation | Implemented (sticky, responsive, active link) |
 | Loading, empty, or error components | `LoadingState`, `EmptyState`, `ErrorState` |
 
@@ -131,7 +131,9 @@ Notes:
 | `src/components/auth/` | `LoginForm`, `SignUpForm` (client, `useActionState`) |
 | `src/components/layout/` | `SiteHeader`, `SiteFooter`, `NavLink`, `AuthMenu` / `AuthMenuView` |
 | `src/components/artwork/` | `ArtworkCard` |
-| `src/components/lesson/` | `LessonStepIndicator`, `LessonLayout`, `LessonNav`, `QuizPlayer` (client) |
+| `src/components/guest/` | `GuestProgressMigrator` (client); `GuestProgressMigration` (server, mounted in the root layout) |
+| `src/components/home/` | `GuestContinueLearning` (home-page local progress list) |
+| `src/components/lesson/` | `LessonStepIndicator`, `LessonLayout`, `LessonScreen`, `LessonNav`, `QuizPlayer` (client), `LessonProgressTracker`, `GuestProgressNotice` |
 | `src/components/common/` | `LoadingState`, `EmptyState`, `ErrorState` |
 | `src/lib/utils/` | `cn()` and `toErrorMessage()` |
 | `src/lib/constants/` | Site metadata, main navigation, lesson steps, layout tokens |
@@ -226,7 +228,7 @@ Pending the second migration (2): `user_profiles` (renamed from `profiles`) and
 | Tailwind CSS | 4.3.3, CSS-first, loaded via the `@tailwindcss/turbopack` loader |
 | ESLint | 9 flat config, `eslint-config-next` + `eslint-config-prettier` |
 | Prettier | 3.x with `prettier-plugin-tailwindcss` (Phase 1, T01.03) |
-| Tests | Vitest 5 configured (`pnpm test`); 201 tests across `tests/lib` (validation, AI, auth, lesson, Supabase helpers), `tests/services`, `tests/components` (jsdom), and `tests/db` (PGlite) |
+| Tests | Vitest 5 configured (`pnpm test`); 254 tests across `tests/lib` (validation, AI, auth, guest, lesson, Supabase helpers), `tests/services`, `tests/components` (jsdom), and `tests/db` (PGlite) |
 | Package manager | pnpm 12.23.0 via `packageManager` |
 
 `next.config.ts` enables `cacheComponents`, `partialPrefetching`, and the

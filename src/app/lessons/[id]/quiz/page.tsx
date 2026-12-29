@@ -2,9 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { EmptyState } from "@/components/common/empty-state";
-import { LessonError, LessonLayout } from "@/components/lesson/lesson-layout";
+import { LessonError } from "@/components/lesson/lesson-layout";
+import { LessonScreen } from "@/components/lesson/lesson-screen";
 import { QuizPlayer } from "@/components/lesson/quiz-player";
 import { buttonVariants } from "@/components/ui/button";
+import { getViewer } from "@/lib/auth/viewer";
 
 import { loadLesson } from "../_load";
 
@@ -27,9 +29,10 @@ export default async function LessonQuizPage({ params }: LessonPageProps) {
   }
 
   const lesson = result.data;
+  const { isGuest } = await getViewer();
 
   return (
-    <LessonLayout lesson={lesson} step="interact">
+    <LessonScreen lesson={lesson} step="interact">
       {lesson.questions.length === 0 ? (
         <EmptyState
           title="No quiz for this lesson yet"
@@ -44,8 +47,13 @@ export default async function LessonQuizPage({ params }: LessonPageProps) {
           }
         />
       ) : (
-        <QuizPlayer lessonId={lesson.id} questions={lesson.questions} />
+        <QuizPlayer
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          questions={lesson.questions}
+          isGuest={isGuest}
+        />
       )}
-    </LessonLayout>
+    </LessonScreen>
   );
 }

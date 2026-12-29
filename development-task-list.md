@@ -950,61 +950,61 @@ Artwork Detail → Lesson Introduction → Observe → Understand → Quiz → C
 
 ## 9.1 Guest Access
 
-- [ ] **T09.01 — Implement Guest State Identification**
+- [Completed] **T09.01 — Implement Guest State Identification**
   - Distinguish between Guest and Authenticated User.
   - Acceptance Criteria:
     - The application can identify both user states.
 
-- [ ] **T09.02 — Enable Public Artwork Access**
+- [Completed] **T09.02 — Enable Public Artwork Access**
   - Allow Guests to access Home.
   - Allow Guests to access Explore.
   - Allow Guests to access Artwork Detail.
   - Acceptance Criteria:
     - Unauthenticated users can browse artworks.
 
-- [ ] **T09.03 — Enable Public Lesson Access**
+- [Completed] **T09.03 — Enable Public Lesson Access**
   - Allow Guests to access all lesson steps.
   - Acceptance Criteria:
     - Unauthenticated users can complete lessons.
 
 ## 9.2 Guest Progress
 
-- [ ] **T09.04 — Design Guest Progress Data Structure**
+- [Completed] **T09.04 — Design Guest Progress Data Structure**
   - Define the lesson progress information that needs to be stored locally.
   - Acceptance Criteria:
     - The local progress data structure is documented.
 
-- [ ] **T09.05 — Implement Local Progress Storage**
+- [Completed] **T09.05 — Implement Local Progress Storage**
   - Use browser local storage to save Guest Progress.
   - Acceptance Criteria:
     - Guest progress can be restored after refreshing the page.
 
-- [ ] **T09.06 — Implement Local Progress Retrieval**
+- [Completed] **T09.06 — Implement Local Progress Retrieval**
   - Retrieve Guest Progress when the page initializes.
   - Acceptance Criteria:
     - Guests can resume their previous learning progress.
 
-- [ ] **T09.07 — Implement Local Progress Updates**
+- [Completed] **T09.07 — Implement Local Progress Updates**
   - Update progress when lesson steps are completed.
   - Acceptance Criteria:
     - Guest progress changes are saved correctly.
 
 ## 9.3 Guest to Account Migration
 
-- [ ] **T09.08 — Define Guest Progress Migration Rules**
+- [Completed] **T09.08 — Define Guest Progress Migration Rules**
   - Decide whether Guest Progress should be transferred after registration or login.
   - Define how duplicate records should be handled.
   - Acceptance Criteria:
     - Guest Progress migration rules are documented.
   - Note: The technical document lists this as a consideration, not a mandatory MVP requirement.
 
-- [ ] **T09.09 — Implement Guest Progress Migration (If Included in MVP)**
+- [Completed] **T09.09 — Implement Guest Progress Migration (If Included in MVP)**
   - Retrieve local progress after registration or login.
   - Transfer the required data to the user's account.
   - Acceptance Criteria:
     - Transferred progress is visible in the user's account.
 
-- [ ] **T09.10 — Clean Up Migrated Local Progress**
+- [Completed] **T09.10 — Clean Up Migrated Local Progress**
   - Handle local data only after successful server-side persistence.
   - Acceptance Criteria:
     - Repeated migration does not create duplicate or inconsistent records.

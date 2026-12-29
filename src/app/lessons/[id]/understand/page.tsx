@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 
 import { EmptyState } from "@/components/common/empty-state";
-import { LessonError, LessonLayout } from "@/components/lesson/lesson-layout";
+import { LessonError } from "@/components/lesson/lesson-layout";
+import { LessonScreen } from "@/components/lesson/lesson-screen";
 import { LessonNav } from "@/components/lesson/lesson-nav";
 import { sectionsOfType } from "@/lib/lesson";
 
@@ -31,7 +32,7 @@ export default async function LessonUnderstandPage({
   const sections = sectionsOfType(lesson, "understand");
 
   return (
-    <LessonLayout lesson={lesson} step="understand">
+    <LessonScreen lesson={lesson} step="understand">
       {sections.length === 0 ? (
         <EmptyState
           title="Context is coming soon"
@@ -57,6 +58,6 @@ export default async function LessonUnderstandPage({
           label: "Back to Observe",
         }}
       />
-    </LessonLayout>
+    </LessonScreen>
   );
 }

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { LessonError, LessonLayout } from "@/components/lesson/lesson-layout";
+import { LessonError } from "@/components/lesson/lesson-layout";
+import { LessonScreen } from "@/components/lesson/lesson-screen";
 import { LessonNav } from "@/components/lesson/lesson-nav";
 
 import { loadLesson } from "../_load";
@@ -27,7 +28,7 @@ export default async function LessonIntroPage({ params }: LessonPageProps) {
   const lesson = result.data;
 
   return (
-    <LessonLayout lesson={lesson} step="discover">
+    <LessonScreen lesson={lesson} step="discover">
       <section>
         <h2 className="font-serif text-xl font-semibold">
           Artwork introduction
@@ -56,6 +57,6 @@ export default async function LessonIntroPage({ params }: LessonPageProps) {
             : { href: "/explore", label: "Back to Explore" }
         }
       />
-    </LessonLayout>
+    </LessonScreen>
   );
 }

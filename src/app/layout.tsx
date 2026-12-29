@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 
+import { GuestProgressMigration } from "@/components/guest/guest-progress-migration";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SITE } from "@/lib/constants/site";
@@ -40,6 +42,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
 
         <SiteHeader />
+
+        <Suspense fallback={null}>
+          <GuestProgressMigration />
+        </Suspense>
 
         <main id="main" className="flex-1">
           {children}

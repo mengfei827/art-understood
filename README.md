@@ -19,6 +19,8 @@ This project is in early development. What exists today:
   quiz with explanations, and a completion screen with a reflection prompt.
 - Email/password accounts: sign up with email confirmation, log in, log out, and
   an account menu in the header.
+- Guest mode: guests can complete lessons, their progress is stored in the
+  browser, and it is migrated into the account after logging in.
 - A Supabase connection and Row Level Security schema (`supabase/migrations/`).
 - A temporary diagnostic page at `/supabase-test` that reads from the database.
 
@@ -119,6 +121,8 @@ art-understood/
 │   ├── components/
 │   │   ├── ui/               # shadcn/ui primitives (Button, Card, Badge, Input, Label)
 │   │   ├── auth/             # Login and sign-up forms
+│   │   ├── guest/            # Guest progress migrator
+│   │   ├── home/             # Guest "Continue learning" list
 │   │   ├── layout/           # Header, footer, navigation, account menu
 │   │   ├── artwork/          # Artwork card and image
 │   │   ├── lesson/           # Lesson layout, nav, quiz player, step indicator
@@ -126,6 +130,7 @@ art-understood/
 │   ├── lib/
 │   │   ├── ai/               # AI lesson generation and its schema
 │   │   ├── auth/             # Session helpers, server actions, redirect rules
+│   │   ├── guest/            # Guest progress schema, storage, routes, actions
 │   │   ├── supabase/         # Supabase clients, env, proxy session refresh
 │   │   ├── utils/            # cn() and error helpers
 │   │   ├── constants/        # Site metadata and navigation
@@ -213,6 +218,24 @@ Session cookies are managed by `@supabase/ssr`: Server Components read them,
 Server Actions write them, and the proxy keeps them fresh. The `/collection`
 and `/learning` pages themselves arrive in Phases 9 and 10; the guard and login
 redirect are already in place for them.
+
+## Guest mode
+
+Visitors without an account can use everything except `/collection` and
+`/learning`. Their lesson progress is stored only in this browser, under the
+localStorage key `art-understood:guest-progress`:
+
+- `LessonProgressTracker` records the section reached on each lesson screen.
+- Finishing the quiz stores the completion and best score.
+- The introduction screen shows where the guest left off, and Home lists up to
+  three saved lessons under "Continue learning".
+- After logging in, `GuestProgressMigration` sends the local entries to the
+  `migrateGuestProgressAction` server action, which merges them into
+  `user_progress` without downgrading existing server progress, and the local
+  copy is removed only after that succeeds.
+
+The data structure, merge rules, and conflict handling are documented in
+[docs/guest-progress.md](docs/guest-progress.md).
 
 ## Daily featured artwork
 
@@ -376,4 +399,5 @@ attempts are restricted to their owner. The complete data dictionary lives in
 | [development-task-list.md](development-task-list.md) | Phased task list and current status |
 | [docs/database-schema.md](docs/database-schema.md) | Data dictionary, relationships, and RLS policies |
 | [docs/security.md](docs/security.md) | Secret handling and data-access rules |
+| [docs/guest-progress.md](docs/guest-progress.md) | Guest progress structure and account migration rules |
 | [docs/project-inventory.md](docs/project-inventory.md) | Inventory of existing implementation |

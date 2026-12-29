@@ -61,6 +61,21 @@ describe("resolveAuthRedirect", () => {
     ).toBeNull();
   });
 
+  it("lets a guest open artwork and lesson pages", () => {
+    expect(
+      resolveAuthRedirect({
+        pathname: "/artworks/abc",
+        isAuthenticated: false,
+      }),
+    ).toBeNull();
+    expect(
+      resolveAuthRedirect({
+        pathname: "/lessons/abc/intro",
+        isAuthenticated: false,
+      }),
+    ).toBeNull();
+  });
+
   it("lets a signed-in user open protected pages", () => {
     expect(
       resolveAuthRedirect({ pathname: "/learning", isAuthenticated: true }),

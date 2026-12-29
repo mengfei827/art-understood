@@ -19,6 +19,7 @@ type Builder = {
   limit: (...args: unknown[]) => Builder;
   update: (...args: unknown[]) => Builder;
   insert: (...args: unknown[]) => Builder;
+  upsert: (...args: unknown[]) => Builder;
   delete: (...args: unknown[]) => Builder;
   maybeSingle: () => Promise<ScriptedResponse>;
   single: () => Promise<ScriptedResponse>;
@@ -68,6 +69,10 @@ export function createScriptedClient(
       },
       insert: (...args) => {
         calls.push({ table, method: "insert", args });
+        return builder;
+      },
+      upsert: (...args) => {
+        calls.push({ table, method: "upsert", args });
         return builder;
       },
       delete: (...args) => {

@@ -4,13 +4,17 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { getBrowserStorage, recordGuestCompletion } from "@/lib/guest/storage";
 import { cn } from "@/lib/utils/cn";
 import { gradeQuiz, type QuizAnswer } from "@/services/quiz";
 import type { LessonQuizQuestion } from "@/types/domain";
 
 export type QuizPlayerProps = {
   lessonId: string;
+  lessonTitle: string;
   questions: LessonQuizQuestion[];
+  /** Guests keep their result in local storage; signed-in users are handled elsewhere. */
+  isGuest: boolean;
 };
 
 type OptionState = "idle" | "selected" | "correct" | "wrong";
@@ -19,7 +23,12 @@ type OptionState = "idle" | "selected" | "correct" | "wrong";
  * One question at a time, with immediate feedback and an explanation, matching
  * the interactive quiz described in the product design.
  */
-export function QuizPlayer({ lessonId, questions }: QuizPlayerProps) {
+export function QuizPlayer({
+  lessonId,
+  lessonTitle,
+  questions,
+  isGuest,
+}: QuizPlayerProps) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
@@ -57,6 +66,21 @@ export function QuizPlayer({ lessonId, questions }: QuizPlayerProps) {
     }
 
     const grade = gradeQuiz(questions, answers);
+
+    if (isGuest) {
+      const storage = getBrowserStorage();
+
+      if (storage) {
+        recordGuestCompletion(storage, {
+          lessonId,
+          lessonTitle,
+          score: grade.score,
+          questionsCorrect: grade.questionsCorrect,
+          questionsTotal: grade.questionsTotal,
+        });
+      }
+    }
+
     const query = new URLSearchParams({
       score: String(grade.score),
       correct: String(grade.questionsCorrect),

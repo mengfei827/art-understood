@@ -6,6 +6,7 @@ import { ArtworkImage } from "@/components/artwork/artwork-image";
 import { EmptyState } from "@/components/common/empty-state";
 import { ErrorState } from "@/components/common/error-state";
 import { LoadingState } from "@/components/common/loading-state";
+import { GuestContinueLearning } from "@/components/home/guest-continue";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { SITE } from "@/lib/constants/site";
@@ -23,6 +24,8 @@ export default function Home() {
           {SITE.tagline}
         </h1>
       </header>
+
+      <GuestContinueLearning />
 
       <Suspense fallback={<LoadingState label="Finding today's artwork..." />}>
         <DailyFeaturedArtwork />
