@@ -5,6 +5,27 @@ export function sectionsOfType(lesson: LessonBundle, type: LessonSectionType) {
   return lesson.steps.filter((step) => step.type === type);
 }
 
+const SECTION_ROUTES: Record<string, string> = {
+  discover: "intro",
+  observe: "observe",
+  understand: "understand",
+  interact: "quiz",
+  reflect: "complete",
+};
+
+/** Path to the lesson screen that shows a stored progress section. */
+export function lessonSectionPath(
+  lessonId: string,
+  section: string | null | undefined,
+  isCompleted = false,
+): string {
+  const route =
+    (section ? SECTION_ROUTES[section] : undefined) ??
+    (isCompleted ? "complete" : "intro");
+
+  return `/lessons/${lessonId}/${route}`;
+}
+
 export type QuizResult = {
   score: number;
   correct: number;

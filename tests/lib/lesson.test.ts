@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   lessonScoreMessage,
+  lessonSectionPath,
   parseQuizResult,
   sectionsOfType,
 } from "@/lib/lesson";
@@ -102,5 +103,26 @@ describe("lessonScoreMessage", () => {
 
   it("encourages another attempt for a low score", () => {
     expect(lessonScoreMessage(0)).toMatch(/Art takes practice/);
+  });
+});
+
+describe("lessonSectionPath", () => {
+  it("maps stored section names to lesson pages", () => {
+    expect(lessonSectionPath("lesson-1", "discover")).toBe(
+      "/lessons/lesson-1/intro",
+    );
+    expect(lessonSectionPath("lesson-1", "understand")).toBe(
+      "/lessons/lesson-1/understand",
+    );
+    expect(lessonSectionPath("lesson-1", "reflect", true)).toBe(
+      "/lessons/lesson-1/complete",
+    );
+  });
+
+  it("falls back to the introduction for a missing or unknown section", () => {
+    expect(lessonSectionPath("lesson-1", null)).toBe("/lessons/lesson-1/intro");
+    expect(lessonSectionPath("lesson-1", "nonsense")).toBe(
+      "/lessons/lesson-1/intro",
+    );
   });
 });

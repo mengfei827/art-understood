@@ -3,13 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ArtworkImage } from "@/components/artwork/artwork-image";
+import { FavoriteButton } from "@/components/artwork/favorite-button";
 import { ErrorState } from "@/components/common/error-state";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { getViewer } from "@/lib/auth/viewer";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { ensureArtworkContent } from "@/services/artwork-content";
 import { getArtworkById } from "@/services/artworks";
+import { isFavorited } from "@/services/favorites";
 
 type ArtworkPageProps = {
   params: Promise<{ id: string }>;
@@ -87,6 +90,21 @@ export default async function ArtworkDetailPage({ params }: ArtworkPageProps) {
       } else if (outcome.status === "failed") {
         console.error("Could not generate artwork content:", outcome.error);
       }
+    }
+  }
+
+  const { user, isGuest } = await getViewer();
+
+  let favorite = false;
+
+  if (user) {
+    const favoriteResult = await isFavorited(supabase, {
+      userId: user.id,
+      artworkId: artwork.id,
+    });
+
+    if (favoriteResult.ok) {
+      favorite = favoriteResult.data;
     }
   }
 
@@ -183,6 +201,12 @@ export default async function ArtworkDetailPage({ params }: ArtworkPageProps) {
             ) : (
               <Badge variant="secondary">Lesson coming soon</Badge>
             )}
+
+            <FavoriteButton
+              artworkId={artwork.id}
+              isFavorite={favorite}
+              isAuthenticated={!isGuest}
+            />
           </div>
 
           {artwork.artist?.biography ? (

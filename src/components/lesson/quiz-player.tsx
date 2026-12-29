@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { getBrowserStorage, recordGuestCompletion } from "@/lib/guest/storage";
+import { recordLessonCompletionAction } from "@/lib/progress/actions";
 import { cn } from "@/lib/utils/cn";
 import { gradeQuiz, type QuizAnswer } from "@/services/quiz";
 import type { LessonQuizQuestion } from "@/types/domain";
@@ -13,7 +14,7 @@ export type QuizPlayerProps = {
   lessonId: string;
   lessonTitle: string;
   questions: LessonQuizQuestion[];
-  /** Guests keep their result in local storage; signed-in users are handled elsewhere. */
+  /** Guests keep their result in local storage; signed-in users save it to their account. */
   isGuest: boolean;
 };
 
@@ -34,6 +35,8 @@ export function QuizPlayer({
   const [selected, setSelected] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<QuizAnswer[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const question = questions[index];
 
@@ -57,7 +60,7 @@ export function QuizPlayer({
     ]);
   }
 
-  function goNext() {
+  async function goNext() {
     if (!isLast) {
       setIndex((current) => current + 1);
       setSelected(null);
@@ -78,6 +81,23 @@ export function QuizPlayer({
           questionsCorrect: grade.questionsCorrect,
           questionsTotal: grade.questionsTotal,
         });
+      }
+    } else {
+      setError(null);
+      setSaving(true);
+
+      try {
+        const result = await recordLessonCompletionAction({ lessonId, grade });
+
+        if (!result.ok) {
+          setSaving(false);
+          setError(result.error);
+          return;
+        }
+      } catch {
+        setSaving(false);
+        setError("Could not save your progress. Please try again.");
+        return;
       }
     }
 
@@ -171,14 +191,20 @@ export function QuizPlayer({
 
       <div className="mt-8">
         {checked ? (
-          <Button onClick={goNext}>
-            {isLast ? "See results" : "Next question"}
+          <Button onClick={goNext} disabled={saving}>
+            {saving ? "Saving..." : isLast ? "See results" : "Next question"}
           </Button>
         ) : (
           <Button onClick={checkAnswer} disabled={!selected}>
             Check answer
           </Button>
         )}
+
+        {error ? (
+          <p role="alert" className="mt-3 text-sm text-red-600">
+            {error}
+          </p>
+        ) : null}
       </div>
     </div>
   );

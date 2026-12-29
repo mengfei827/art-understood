@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QuizPlayer } from "@/components/lesson/quiz-player";
@@ -11,6 +17,12 @@ import type { LessonQuizQuestion } from "@/types/domain";
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
+const progressActions = vi.hoisted(() => ({
+  recordLessonCompletionAction: vi.fn(),
+}));
+
+vi.mock("@/lib/progress/actions", () => progressActions);
 
 const questions: LessonQuizQuestion[] = [
   {
@@ -36,6 +48,8 @@ const questions: LessonQuizQuestion[] = [
 beforeEach(() => {
   router.push.mockClear();
   window.localStorage.clear();
+  progressActions.recordLessonCompletionAction.mockReset();
+  progressActions.recordLessonCompletionAction.mockResolvedValue({ ok: true });
 });
 
 afterEach(cleanup);
@@ -115,7 +129,7 @@ describe("QuizPlayer", () => {
     expect(screen.getByRole("radio", { name: "Michelangelo" })).toBeDisabled();
   });
 
-  it("walks through every question and reports the score on completion", () => {
+  it("walks through every question and reports the score on completion", async () => {
     render(
       <QuizPlayer
         lessonId="lesson-1"
@@ -135,12 +149,23 @@ describe("QuizPlayer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
     fireEvent.click(screen.getByRole("button", { name: "See results" }));
 
-    expect(router.push).toHaveBeenCalledWith(
-      "/lessons/lesson-1/complete?score=50&correct=1&total=2",
+    await waitFor(() =>
+      expect(router.push).toHaveBeenCalledWith(
+        "/lessons/lesson-1/complete?score=50&correct=1&total=2",
+      ),
     );
+
+    expect(progressActions.recordLessonCompletionAction).toHaveBeenCalledWith({
+      lessonId: "lesson-1",
+      grade: expect.objectContaining({
+        score: 50,
+        questionsCorrect: 1,
+        questionsTotal: 2,
+      }),
+    });
   });
 
-  it("reports a perfect score", () => {
+  it("reports a perfect score", async () => {
     render(
       <QuizPlayer
         lessonId="lesson-2"
@@ -154,8 +179,10 @@ describe("QuizPlayer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
     fireEvent.click(screen.getByRole("button", { name: "See results" }));
 
-    expect(router.push).toHaveBeenCalledWith(
-      "/lessons/lesson-2/complete?score=100&correct=1&total=1",
+    await waitFor(() =>
+      expect(router.push).toHaveBeenCalledWith(
+        "/lessons/lesson-2/complete?score=100&correct=1&total=1",
+      ),
     );
   });
 
@@ -192,7 +219,7 @@ describe("QuizPlayer", () => {
     });
   });
 
-  it("does not write guest progress for a signed-in user", () => {
+  it("does not write guest progress for a signed-in user", async () => {
     render(
       <QuizPlayer
         lessonId="lesson-1"
@@ -206,6 +233,33 @@ describe("QuizPlayer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
     fireEvent.click(screen.getByRole("button", { name: "See results" }));
 
+    await waitFor(() => expect(router.push).toHaveBeenCalled());
+
     expect(readGuestProgress(window.localStorage).entries).toEqual([]);
+  });
+
+  it("shows an error and stays on the quiz when saving to the account fails", async () => {
+    progressActions.recordLessonCompletionAction.mockResolvedValue({
+      ok: false,
+      error: "Could not save your progress.",
+    });
+
+    render(
+      <QuizPlayer
+        lessonId="lesson-1"
+        lessonTitle="Learn about Mona Lisa"
+        questions={[questions[0]]}
+        isGuest={false}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("radio", { name: "Leonardo da Vinci" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    fireEvent.click(screen.getByRole("button", { name: "See results" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not save your progress.",
+    );
+    expect(router.push).not.toHaveBeenCalled();
   });
 });

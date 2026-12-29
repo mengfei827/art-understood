@@ -21,6 +21,8 @@ This project is in early development. What exists today:
   an account menu in the header.
 - Guest mode: guests can complete lessons, their progress is stored in the
   browser, and it is migrated into the account after logging in.
+- A signed-in Collection page for saved artworks and a Learning page showing
+  completed and in-progress lessons.
 - A Supabase connection and Row Level Security schema (`supabase/migrations/`).
 - A temporary diagnostic page at `/supabase-test` that reads from the database.
 
@@ -113,8 +115,10 @@ art-understood/
 │   │   ├── page.tsx          # Home: today's featured artwork
 │   │   ├── globals.css       # Tailwind entry point and theme tokens
 │   │   ├── explore/          # Artwork list
-│   │   ├── artworks/[id]/    # Artwork detail + not-found screen
+│   │   ├── artworks/[id]/    # Artwork detail, save, lesson entry
 │   │   ├── lessons/[id]/     # intro, observe, understand, quiz, complete
+│   │   ├── collection/       # Saved artworks
+│   │   ├── learning/         # Lesson progress
 │   │   ├── (auth)/           # /login and /signup pages
 │   │   ├── auth/callback/    # Email confirmation return point
 │   │   └── supabase-test/    # Temporary database connectivity check
@@ -124,13 +128,15 @@ art-understood/
 │   │   ├── guest/            # Guest progress migrator
 │   │   ├── home/             # Guest "Continue learning" list
 │   │   ├── layout/           # Header, footer, navigation, account menu
-│   │   ├── artwork/          # Artwork card and image
+│   │   ├── artwork/          # Artwork card, image, favorite button
 │   │   ├── lesson/           # Lesson layout, nav, quiz player, step indicator
 │   │   └── common/           # Loading, empty, and error states
 │   ├── lib/
 │   │   ├── ai/               # AI lesson generation and its schema
 │   │   ├── auth/             # Session helpers, server actions, redirect rules
+│   │   ├── favorites/        # Favorite server action and its types
 │   │   ├── guest/            # Guest progress schema, storage, routes, actions
+│   │   ├── progress/         # Lesson completion server action and its types
 │   │   ├── supabase/         # Supabase clients, env, proxy session refresh
 │   │   ├── utils/            # cn() and error helpers
 │   │   ├── constants/        # Site metadata and navigation
@@ -236,6 +242,25 @@ localStorage key `art-understood:guest-progress`:
 
 The data structure, merge rules, and conflict handling are documented in
 [docs/guest-progress.md](docs/guest-progress.md).
+
+## Favorites and learning progress
+
+Signed-in users can save artworks and see their lesson progress.
+
+- On an artwork page, `FavoriteButton` shows **Save** / **Saved** and posts to
+  `setFavoriteAction`, which adds or removes the row in `favorites` for the
+  current user. Guests see **Log in to save**, returning to the artwork after
+  logging in.
+- `/collection` lists the user's saved artworks, each with **Saved** to remove
+  it, plus loading, empty, and error states.
+- `/learning` lists `user_progress` rows as **In progress** (last section
+  reached) or **Completed** (quiz score), each linking back to the lesson.
+- Finishing a quiz while signed in calls `recordLessonCompletionAction`: it
+  stores a `quiz_attempts` row and marks `user_progress` complete with the
+  score. Guests' results stay in local storage until they log in.
+
+Both pages are protected by the proxy. The full state definitions and merge
+rules are in [docs/learning-progress.md](docs/learning-progress.md).
 
 ## Daily featured artwork
 
@@ -400,4 +425,5 @@ attempts are restricted to their owner. The complete data dictionary lives in
 | [docs/database-schema.md](docs/database-schema.md) | Data dictionary, relationships, and RLS policies |
 | [docs/security.md](docs/security.md) | Secret handling and data-access rules |
 | [docs/guest-progress.md](docs/guest-progress.md) | Guest progress structure and account migration rules |
+| [docs/learning-progress.md](docs/learning-progress.md) | Progress states, favorites, and the Collection/Learning pages |
 | [docs/project-inventory.md](docs/project-inventory.md) | Inventory of existing implementation |

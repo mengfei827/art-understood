@@ -826,7 +826,7 @@ Artwork Detail → Lesson Introduction → Observe → Understand → Quiz → C
   - Acceptance Criteria:
     - Quiz results are calculated correctly.
 
-- [In Progress] **T07.18 — Save Quiz Results**
+- [Completed] **T07.18 — Save Quiz Results**
   - Save quiz attempts for authenticated users.
   - Keep the required quiz result data for Guest users in the current session.
   - Acceptance Criteria:
@@ -1017,38 +1017,38 @@ Artwork Detail → Lesson Introduction → Observe → Understand → Quiz → C
 
 ## 10.1 Favorites
 
-- [ ] **T10.01 — Implement Favorite Retrieval**
+- [Completed] **T10.01 — Implement Favorite Retrieval**
   - Retrieve the current user's favorite artworks.
   - Acceptance Criteria:
     - Users can only retrieve their own favorites.
 
-- [ ] **T10.02 — Implement Add to Favorites**
+- [Completed] **T10.02 — Implement Add to Favorites**
   - Add an artwork to Favorites.
   - Acceptance Criteria:
     - Favorite records are saved successfully.
 
-- [ ] **T10.03 — Implement Remove from Favorites**
+- [Completed] **T10.03 — Implement Remove from Favorites**
   - Delete the corresponding favorite record.
   - Acceptance Criteria:
     - Removed favorites no longer appear in the user's collection.
 
-- [ ] **T10.04 — Implement Favorite Status Display**
+- [Completed] **T10.04 — Implement Favorite Status Display**
   - Display favorite status on relevant artwork pages.
   - Acceptance Criteria:
     - The displayed favorite status matches the database.
 
-- [ ] **T10.05 — Implement Collection Route**
+- [Completed] **T10.05 — Implement Collection Route**
   - Create `/collection`.
   - Acceptance Criteria:
     - Authenticated users can access the Collection page.
 
-- [ ] **T10.06 — Implement Collection List**
+- [Completed] **T10.06 — Implement Collection List**
   - Retrieve the user's favorite artworks.
   - Display the favorite artwork list.
   - Acceptance Criteria:
     - Users can browse their saved artworks.
 
-- [ ] **T10.07 — Handle Collection Page States**
+- [Completed] **T10.07 — Handle Collection Page States**
   - Loading.
   - Empty.
   - Error.
@@ -1057,33 +1057,33 @@ Artwork Detail → Lesson Introduction → Observe → Understand → Quiz → C
 
 ## 10.2 Learning Progress
 
-- [ ] **T10.08 — Define Learning Progress States**
+- [Completed] **T10.08 — Define Learning Progress States**
   - Define lesson completion states and progress fields.
   - Acceptance Criteria:
     - Learning progress states are clearly defined.
 
-- [ ] **T10.09 — Implement Progress Retrieval**
+- [Completed] **T10.09 — Implement Progress Retrieval**
   - Retrieve learning records for the current user.
   - Acceptance Criteria:
     - Users can only retrieve their own learning progress.
 
-- [ ] **T10.10 — Implement Progress Updates**
+- [Completed] **T10.10 — Implement Progress Updates**
   - Update progress when a user completes a lesson.
   - Acceptance Criteria:
     - Lesson completion status is persisted successfully.
 
-- [ ] **T10.11 — Implement Learning Route**
+- [Completed] **T10.11 — Implement Learning Route**
   - Create `/learning`.
   - Acceptance Criteria:
     - Authenticated users can access the Learning page.
 
-- [ ] **T10.12 — Implement Learning Progress Display**
+- [Completed] **T10.12 — Implement Learning Progress Display**
   - Display the user's learning records.
   - Display completed lessons.
   - Acceptance Criteria:
     - The Learning page matches the user's database records.
 
-- [ ] **T10.13 — Handle Learning Page States**
+- [Completed] **T10.13 — Handle Learning Page States**
   - Loading.
   - Empty.
   - Error.

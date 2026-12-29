@@ -37,7 +37,27 @@ export const quizSubmissionSchema = z.object({
     .max(20, "Too many answers"),
 });
 
+export const gradedAnswerSchema = z.object({
+  questionId: uuidSchema,
+  optionId: uuidSchema,
+  isCorrect: z.boolean(),
+});
+
+/** A graded quiz result sent from the quiz page for a signed-in user. */
+export const quizGradeSchema = z
+  .object({
+    score: z.number().int().min(0).max(100),
+    questionsTotal: z.number().int().min(1),
+    questionsCorrect: z.number().int().min(0),
+    answers: z.array(gradedAnswerSchema).max(20),
+  })
+  .refine((value) => value.questionsCorrect <= value.questionsTotal, {
+    message: "Correct answers cannot exceed the total",
+    path: ["questionsCorrect"],
+  });
+
 export type FavoriteInput = z.infer<typeof favoriteInputSchema>;
 export type ProgressInput = z.infer<typeof progressInputSchema>;
 export type QuizAnswerInput = z.infer<typeof quizAnswerSchema>;
 export type QuizSubmissionInput = z.infer<typeof quizSubmissionSchema>;
+export type QuizGradeInput = z.infer<typeof quizGradeSchema>;
