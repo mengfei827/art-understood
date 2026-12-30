@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 import type { Database } from "@/types/database.types";
@@ -17,6 +18,8 @@ import { getSupabaseEnv } from "./env";
  * authentication is implemented.
  */
 export async function createClient() {
+  await io();
+
   const cookieStore = await cookies();
   const { url, publishableKey } = getSupabaseEnv();
 

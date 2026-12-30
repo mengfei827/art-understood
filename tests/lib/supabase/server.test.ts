@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => {
 
   return {
     cookieStore,
+    io: vi.fn(async () => undefined),
     cookies: vi.fn(async () => cookieStore),
     createServerClient: vi.fn(
       (url: string, publishableKey: string, options: unknown) => ({
@@ -22,6 +23,7 @@ const mocks = vi.hoisted(() => {
   };
 });
 
+vi.mock("next/cache", () => ({ io: mocks.io }));
 vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
 vi.mock("@supabase/ssr", () => ({
   createServerClient: mocks.createServerClient,
@@ -57,11 +59,36 @@ describe("createClient (server)", () => {
   });
 
   afterEach(() => {
+    mocks.io.mockClear();
     mocks.cookies.mockClear();
     mocks.createServerClient.mockClear();
     mocks.cookieStore.getAll.mockClear();
     mocks.cookieStore.set.mockReset();
     vi.unstubAllEnvs();
+  });
+
+  it("waits for request-time IO before creating the Supabase client", async () => {
+    const order: string[] = [];
+    mocks.io.mockImplementationOnce(async () => {
+      order.push("io");
+    });
+    mocks.cookies.mockImplementationOnce(async () => {
+      order.push("cookies");
+      return mocks.cookieStore;
+    });
+    mocks.createServerClient.mockImplementationOnce((url, key, options) => {
+      order.push("createServerClient");
+      return {
+        kind: "server-client" as const,
+        url,
+        publishableKey: key,
+        options,
+      };
+    });
+
+    await createClient();
+
+    expect(order).toEqual(["io", "cookies", "createServerClient"]);
   });
 
   it("builds a client from the public environment variables", async () => {
