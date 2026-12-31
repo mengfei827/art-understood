@@ -71,12 +71,18 @@ export async function listArtworks(
 export async function getArtworkById(
   client: SupabaseClientInstance,
   id: string,
+  options: { signal?: AbortSignal } = {},
 ): Promise<Result<ArtworkDetail | null>> {
-  const { data, error } = await client
+  let query = client
     .from("artworks")
     .select(DETAIL_COLUMNS)
-    .eq("id", id)
-    .maybeSingle();
+    .eq("id", id);
+
+  if (options.signal) {
+    query = query.abortSignal(options.signal);
+  }
+
+  const { data, error } = await query.maybeSingle();
 
   if (error) {
     return err(error.message);
@@ -85,9 +91,8 @@ export async function getArtworkById(
   if (!data) {
     return ok(null);
   }
-  console.log("Fetched artwork data:", data);
+
   const lesson = data.lessons?.find((row) => row.is_published) ?? null;
-  console.log("Associated lesson data:", lesson);
 
   return ok({
     id: data.id,

@@ -78,15 +78,14 @@ export default async function ArtworkDetailPage({ params }: ArtworkPageProps) {
         readClient: supabase,
         adminClient: admin,
       });
-      console.log("outcome: ", outcome);
 
       if (outcome.status === "generated") {
-        const refreshed = await getArtworkById(supabase, artwork.id);
-        console.log("Refreshed artwork after content generation:", refreshed);
+        const refreshed = await getArtworkById(supabase, artwork.id, {
+          signal: new AbortController().signal,
+        });
         if (refreshed.ok && refreshed.data) {
           artwork = refreshed.data;
         }
-        console.log("Artwork content generated and stored:", artwork);
       } else if (outcome.status === "failed") {
         console.error("Could not generate artwork content:", outcome.error);
       }

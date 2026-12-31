@@ -140,6 +140,15 @@ describe("getArtworkById", () => {
     });
   });
 
+  it("forwards an abort signal for a fresh post-write read", async () => {
+    const { client, calls } = createFakeClient({ data: detailRow, error: null });
+    const signal = new AbortController().signal;
+
+    await getArtworkById(client, "artwork-1", { signal });
+
+    expect(callsTo(calls, "abortSignal")).toEqual([[signal]]);
+  });
+
   it("ignores an unpublished lesson", async () => {
     const { client } = createFakeClient({
       data: {

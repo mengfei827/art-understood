@@ -18,6 +18,7 @@ type FakeBuilder = {
   insert: (...args: unknown[]) => FakeBuilder;
   upsert: (...args: unknown[]) => FakeBuilder;
   delete: (...args: unknown[]) => FakeBuilder;
+  abortSignal: (signal: AbortSignal) => FakeBuilder;
   single: () => Promise<FakeResponse>;
   maybeSingle: () => Promise<FakeResponse>;
   then: (
@@ -60,6 +61,10 @@ export function createFakeClient(response: FakeResponse) {
     },
     delete(...args) {
       calls.push({ method: "delete", args });
+      return builder;
+    },
+    abortSignal(signal) {
+      calls.push({ method: "abortSignal", args: [signal] });
       return builder;
     },
     single() {
