@@ -19,6 +19,14 @@ const nullableYear = z.preprocess((value) => {
   return Number.isFinite(parsed) ? Math.trunc(parsed) : null;
 }, z.number().int().nullable());
 
+const nullableYearText = z.preprocess(
+  (value) =>
+    typeof value === "number" && Number.isFinite(value)
+      ? String(value)
+      : value,
+  nullableText,
+);
+
 const analysisSchema = z.object({
   element: z.string(),
   explanation: z.string(),
@@ -54,7 +62,7 @@ export const aiArtworkContentSchema = z.object({
   artist_biography: nullableText,
   artist_birth_year: nullableYear,
   artist_death_year: nullableYear,
-  year: nullableText,
+  year: nullableYearText,
   medium: nullableText,
   dimensions: nullableText,
   movement: nullableText,
